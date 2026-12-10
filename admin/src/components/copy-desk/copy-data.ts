@@ -1,4 +1,4 @@
-export type CopyTabId = "rate" | "share" | "about" | "legal";
+export type CopyTabId = "rate" | "share" | "about" | "legal" | "tabs";
 
 export type CopyRateConfig = {
   enabled: boolean;
@@ -31,11 +31,18 @@ export type CopyLegalConfig = {
   storeLabel: string;
 };
 
+export type CopyTabsConfig = {
+  home: string;
+  redeem: string;
+  stylish: string;
+};
+
 export type CopyRemoteConfig = {
   rate: CopyRateConfig;
   share: CopyShareConfig;
   about: CopyAboutConfig;
   legal: CopyLegalConfig;
+  tabs: CopyTabsConfig;
 };
 
 export const COPY_DEFAULT_CONFIG: CopyRemoteConfig = {
@@ -70,6 +77,11 @@ export const COPY_DEFAULT_CONFIG: CopyRemoteConfig = {
     termsLabel: "Terms of use",
     supportLabel: "Contact support",
     storeLabel: "Rate on Google Play",
+  },
+  tabs: {
+    home: "Home",
+    redeem: "Redeem",
+    stylish: "Stylish",
   },
 };
 
@@ -148,6 +160,17 @@ export function validateCopyAbout(about: CopyAboutConfig): string | null {
   if (!about.blurb.trim()) return "About blurb is required.";
   if (!about.websiteCta.trim()) return "Website CTA label is required.";
   if (!about.privacyCta.trim()) return "Privacy CTA label is required.";
+  return null;
+}
+
+export function validateCopyTabs(tabs: CopyTabsConfig): string | null {
+  const home = tabs.home.trim();
+  const redeem = tabs.redeem.trim();
+  const stylish = tabs.stylish.trim();
+  if (!home || !redeem || !stylish) return "Each home tab label is required.";
+  if (home.length > 16 || redeem.length > 16 || stylish.length > 16) {
+    return "Each home tab label must be 16 characters or fewer.";
+  }
   return null;
 }
 

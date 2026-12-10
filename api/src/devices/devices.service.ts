@@ -174,10 +174,13 @@ export class DevicesService {
       },
     });
 
+    // home_open = signed-in session ping (Activity Feed + DAU).
+    // lastSeenAt above drives Users "Last active"; do not spam lastLoginAt.
     this.analytics.trackSafe({
       name: 'home_open',
       userId,
       installId,
+      props: appVersion ? { app_version: appVersion } : null,
     });
 
     return { ok: true, blocked: false };

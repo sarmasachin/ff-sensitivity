@@ -11,6 +11,7 @@ type Props = {
 
 const EVENT_LABEL: Record<string, string> = {
   app_open: "App open",
+  home_open: "App open",
   login: "Login",
   redeem_claim: "Claim",
   scratch_roll: "Scratch",
@@ -83,12 +84,14 @@ function FeedBody({ data }: { data: UserActivityFeed }) {
     );
   }
 
-  const chips: Array<{ key: keyof typeof summary.counts; label: string }> = [
-    { key: "app_open", label: "Opens" },
-    { key: "login", label: "Logins" },
-    { key: "redeem_claim", label: "Claims" },
-    { key: "scratch_roll", label: "Scratch" },
-    { key: "logout", label: "Logout" },
+  const openCount =
+    (summary.counts.app_open ?? 0) + (summary.counts.home_open ?? 0);
+  const chips: Array<{ label: string; count: number }> = [
+    { label: "Opens", count: openCount },
+    { label: "Logins", count: summary.counts.login },
+    { label: "Claims", count: summary.counts.redeem_claim },
+    { label: "Scratch", count: summary.counts.scratch_roll },
+    { label: "Logout", count: summary.counts.logout },
   ];
 
   return (
@@ -96,12 +99,12 @@ function FeedBody({ data }: { data: UserActivityFeed }) {
       <div className="flex flex-wrap gap-1.5">
         {chips.map((chip) => (
           <span
-            key={chip.key}
+            key={chip.label}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-100 bg-white px-2 py-1 text-[11px] font-medium text-slate-700"
           >
             <span className="text-slate-400">{chip.label}</span>
             <span className="tabular-nums font-semibold text-slate-900">
-              {summary.counts[chip.key]}
+              {chip.count}
             </span>
           </span>
         ))}

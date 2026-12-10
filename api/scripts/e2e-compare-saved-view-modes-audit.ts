@@ -52,8 +52,8 @@ function main() {
     );
 
   checks.helper_text_both =
-    /One table with every player/.test(screen) &&
-    /Separate table for each player/.test(screen);
+    /One table of the newest saved/.test(screen) &&
+    /Separate table for each of those newest saves/.test(screen);
 
   checks.all_in_one_multi_rows =
     /entries\.forEachIndexed[\s\S]*?CompareSensiTableRow\(/.test(comps) &&

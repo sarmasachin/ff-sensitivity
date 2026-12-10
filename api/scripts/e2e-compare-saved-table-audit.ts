@@ -1,5 +1,5 @@
 /**
- * Static E2E: Compare with Free Fire — latest 50 users saved-sensi table.
+ * Static E2E: Compare with Free Fire — newest 50 saves. Older rows stay stored.
  * No device fill guess.
  */
 import * as fs from 'fs';
@@ -29,14 +29,16 @@ function main() {
     'app/src/main/java/com/ffsensitivity/app/data/remote/CompareRepository.kt',
   );
 
-  // API: exactly 50 unique users via DISTINCT ON
-  checks.api_list_users_50 = /const LIST_USERS = 50/.test(service);
-  checks.api_distinct_on_user =
-    /DISTINCT ON \(sc\.user_id\)/.test(service) ||
-    /DISTINCT ON \(sc\.user_id\)/.test(service);
-  checks.api_order_latest_then_limit =
-    /ORDER BY latest\.created_at DESC/.test(service) &&
-    /LIMIT \$\{LIST_USERS\}/.test(service);
+  // API: newest 50 rows. No per-user collapse. No delete of older rows.
+  checks.api_list_rows_50 = /const LIST_ROWS = 50/.test(service);
+  checks.api_no_distinct_on_user = !/DISTINCT ON \(sc\.user_id\)/.test(service);
+  checks.api_order_newest_then_limit =
+    /ORDER BY sc\.created_at DESC/.test(service) &&
+    /LIMIT \$\{LIST_ROWS\}/.test(service);
+  checks.api_keeps_older_rows =
+    !/sensitivityCompare\.delete/.test(service) &&
+    /FROM sensitivity_compares/.test(service) &&
+    !/LIMIT/.test(service.slice(service.indexOf('private async sumOffset')));
   checks.api_maps_actual_fields =
     /actual_general/.test(service) &&
     /actual_red_dot/.test(service) &&
@@ -51,9 +53,8 @@ function main() {
   checks.api_no_weak_scan_window = !/LIST_SCAN/.test(service);
 
   // App: table wired, cards gone
-  checks.ui_uses_table = /CompareSavedSensiTable\(entries = sharedEntries\.take\(10\)\)/.test(
-    screen,
-  );
+  checks.ui_uses_table = /CompareSavedSensiTable\(entries = topEntries\)/.test(screen) &&
+    /val topEntries = sharedEntries\.take\(50\)/.test(screen);
   checks.ui_no_saved_card =
     !/CompareSavedCard\(/.test(screen) && !/CompareSavedCard\(/.test(components);
   checks.ui_empty_state = /No saved comparisons yet/.test(screen);
@@ -85,7 +86,7 @@ function main() {
   );
 
   notes.push(
-    'API uses DISTINCT ON (user_id) so one spammer cannot fill the latest-50 table.',
+    'Table lists the newest 50 saves. Older rows stay in sensitivity_compares and still count in the average.',
   );
   notes.push(
     'Table shows actual (saved FF) values, not suggested app values.',

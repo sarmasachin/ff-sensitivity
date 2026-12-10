@@ -36,11 +36,18 @@ data class CopyLegalConfig(
     val storeLabel: String
 )
 
+data class CopyTabsConfig(
+    val home: String,
+    val redeem: String,
+    val stylish: String
+)
+
 data class CopyRemoteConfig(
     val rate: CopyRateConfig,
     val share: CopyShareConfig,
     val about: CopyAboutConfig,
-    val legal: CopyLegalConfig
+    val legal: CopyLegalConfig,
+    val tabs: CopyTabsConfig
 )
 
 object CopyApi {
@@ -61,6 +68,7 @@ object CopyApi {
         val share = root.optJSONObject("share") ?: JSONObject()
         val about = root.optJSONObject("about") ?: JSONObject()
         val legal = root.optJSONObject("legal") ?: JSONObject()
+        val tabs = root.optJSONObject("tabs") ?: JSONObject()
         return CopyRemoteConfig(
             rate = CopyRateConfig(
                 enabled = rate.optBoolean("enabled", d.rate.enabled),
@@ -89,8 +97,19 @@ object CopyApi {
                 termsLabel = legal.optString("termsLabel").ifBlank { d.legal.termsLabel },
                 supportLabel = legal.optString("supportLabel").ifBlank { d.legal.supportLabel },
                 storeLabel = legal.optString("storeLabel").ifBlank { d.legal.storeLabel }
+            ),
+            tabs = CopyTabsConfig(
+                home = tabLabel(tabs.optString("home"), d.tabs.home),
+                redeem = tabLabel(tabs.optString("redeem"), d.tabs.redeem),
+                stylish = tabLabel(tabs.optString("stylish"), d.tabs.stylish)
             )
         )
+    }
+
+    private fun tabLabel(raw: String, fallback: String): String {
+        val text = raw.trim().replace("\n", "").replace("\r", "")
+        if (text.isBlank()) return fallback
+        return text.take(16)
     }
 
     private fun safeFooter(raw: String, fallback: String): String {
@@ -158,6 +177,11 @@ object CopyDefaults {
             termsLabel = "Terms of use",
             supportLabel = "Contact support",
             storeLabel = "Rate on Google Play"
+        ),
+        tabs = CopyTabsConfig(
+            home = "Home",
+            redeem = "Redeem",
+            stylish = "Stylish"
         )
     )
 }

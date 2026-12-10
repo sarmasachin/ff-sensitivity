@@ -476,9 +476,9 @@ fun CompareSensitivityScreen(
                         Text(
                             text = when (savedViewMode) {
                                 CompareSavedViewMode.ALL_IN_ONE ->
-                                    "One table with every player’s saved Free Fire sensi."
+                                    "One table of the newest saved Free Fire sensi. Older saves stay stored."
                                 CompareSavedViewMode.PER_PLAYER ->
-                                    "Separate table for each player — easier to read one by one."
+                                    "Separate table for each of those newest saves."
                             },
                             color = InkSecondary,
                             fontSize = 12.sp,

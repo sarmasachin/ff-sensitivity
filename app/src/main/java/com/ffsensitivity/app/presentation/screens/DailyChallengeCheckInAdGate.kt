@@ -3,7 +3,7 @@ package com.ffsensitivity.app.presentation.screens
 import android.app.Activity
 import android.content.Context
 import com.ffsensitivity.app.ads.CheckInInterstitialAds
-import com.ffsensitivity.app.data.CheckInAdConfig
+import com.ffsensitivity.app.data.ChallengeQuizTimingConfig
 import com.ffsensitivity.app.data.CheckInAdStore
 import com.ffsensitivity.app.data.DailyChallengeStore
 import com.ffsensitivity.app.util.AppLog
@@ -25,7 +25,8 @@ object DailyChallengeCheckInAdGate {
         onError: (ChallengeUiError) -> Unit,
         onSnapshot: (DailyChallengeStore.Snapshot) -> Unit,
         onPassTick: () -> Unit,
-        runClaimWithoutAd: () -> Unit
+        runClaimWithoutAd: () -> Unit,
+        rewardCoins: Int
     ) {
         if (busy) {
             onError(
@@ -109,7 +110,7 @@ object DailyChallengeCheckInAdGate {
                     )
                 )
             },
-            incompleteMessage = CheckInAdConfig.incompleteMessage
+            incompleteMessage = ChallengeQuizTimingConfig.checkInIncomplete(rewardCoins)
         )
     }
 }

@@ -61,7 +61,12 @@ fun DailyChallengeQuizCard(
     quizBoostReady: Boolean,
     actionEnabled: Boolean,
     onSubmit: () -> Unit,
-    /** When set, overrides the default “Submit Answer” label (e.g. Watch Ad). */
+    /**
+     * Interstitial before submit. Copy must say the ad gives no coins,
+     * so it is not read as an undisclosed rewarded placement.
+     */
+    submitRequiresAd: Boolean = false,
+    /** When set, overrides the default “Submit Answer” label. */
     submitLabel: String? = null
 ) {
     val showQuestion = phase == QuizUiPhase.AVAILABLE || phase == QuizUiPhase.OPEN
@@ -151,12 +156,14 @@ fun DailyChallengeQuizCard(
                         locked -> "Wrong answer · retry in $countdownLabel"
                         awaitingAd -> "Lock over · Watch Ad to unlock a new question"
                         closed -> "No more chances today · try again tomorrow"
-                        phase == QuizUiPhase.OPEN -> "Second chance question"
+                        phase == QuizUiPhase.OPEN ->
+                            "Second chance question" + submitAdNote(submitRequiresAd)
                         quizBoostReady -> {
                             val correct = ChallengeQuizTimingConfig.signedCoins(
                                 ChallengeQuizTimingConfig.quizCorrectCoins * 2
                             )
-                            "1 question · 2× boost ready on correct ($correct)"
+                            "1 question · 2× boost ready on correct ($correct)" +
+                                submitAdNote(submitRequiresAd)
                         }
                         else -> {
                             val correct = ChallengeQuizTimingConfig.signedCoins(
@@ -165,7 +172,8 @@ fun DailyChallengeQuizCard(
                             val wrong = ChallengeQuizTimingConfig.signedCoins(
                                 ChallengeQuizTimingConfig.quizWrongCoins
                             )
-                            "1 question · $correct if correct · $wrong if wrong"
+                            "1 question · $correct if correct · $wrong if wrong" +
+                                submitAdNote(submitRequiresAd)
                         }
                     },
                     color = InkSecondary,
@@ -222,7 +230,8 @@ fun DailyChallengeQuizCard(
                 Text(
                     text = when {
                         locked -> "Question locked. Countdown on the button below."
-                        awaitingAd -> "Watch a rewarded ad to unlock a different question and earn coins again."
+                        awaitingAd ->
+                            "Watch a rewarded ad to unlock a different question. The ad does not add coins."
                         closed -> "Second chance used. Come back tomorrow."
                         else -> "Question hidden."
                     },
@@ -283,6 +292,9 @@ private fun QuizActionButton(
         )
     }
 }
+
+private fun submitAdNote(requiresAd: Boolean): String =
+    if (requiresAd) " A short ad plays first. The ad does not give coins." else ""
 
 private fun formatCountdown(ms: Long): String {
     val totalSec = (ms / 1000L).coerceAtLeast(0L)

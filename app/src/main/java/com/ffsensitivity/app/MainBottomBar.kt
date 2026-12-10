@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ffsensitivity.app.data.remote.AppConfigRepository
+import com.ffsensitivity.app.data.remote.CopyRepository
 import com.ffsensitivity.app.presentation.theme.Amber
 import com.ffsensitivity.app.presentation.theme.Hairline
 import com.ffsensitivity.app.presentation.theme.InkMuted
@@ -58,17 +59,18 @@ internal fun MainBottomBar(
             windowInsets = WindowInsets(0, 0, 0, 0)
         ) {
             val items = remember(configTick) {
+                val tabs = CopyRepository.snapshot().tabs
                 buildList {
-                    add(Triple("home", "Home", Icons.Outlined.Home))
+                    add(Triple("home", tabs.home, Icons.Outlined.Home))
                     if (AppConfigRepository.featureOn("redeem") &&
                         AppConfigRepository.navOn("homeRedeem")
                     ) {
-                        add(Triple("redeem", "Redeem", Icons.Outlined.CardGiftcard))
+                        add(Triple("redeem", tabs.redeem, Icons.Outlined.CardGiftcard))
                     }
                     if (AppConfigRepository.featureOn("names") &&
                         AppConfigRepository.navOn("homeNames")
                     ) {
-                        add(Triple("stylish", "Stylish", Icons.Outlined.TextFields))
+                        add(Triple("stylish", tabs.stylish, Icons.Outlined.TextFields))
                     }
                 }
             }

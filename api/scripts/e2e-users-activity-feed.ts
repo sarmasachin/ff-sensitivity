@@ -178,7 +178,9 @@ async function main() {
     }),
     mk(user.id, 'scratch_roll', new Date(now - 20_000), { outcome: 'coins' }),
     mk(user.id, 'logout', new Date(now - 10_000)),
-    mk(user.id, 'home_open', new Date(now - 5_000)), // excluded from feed
+    mk(user.id, 'home_open', new Date(now - 5_000), {
+      app_version: '1.2.4',
+    }), // signed-in reopen — included in feed
     mk(user.id, 'screen_session', new Date(now - 4_000), {
       screen: 'home',
       duration_ms: 5000,
@@ -203,12 +205,13 @@ async function main() {
 
     okShape ? pass('happy_shape') : fail('happy_shape', JSON.stringify(j));
 
-    j?.summary?.total === 5
+    j?.summary?.total === 6
       ? pass('summary_total', String(j.summary.total))
       : fail('summary_total', `got=${j?.summary?.total}`);
 
     const c = j?.summary?.counts ?? {};
     c.app_open === 1 &&
+    c.home_open === 1 &&
     c.login === 1 &&
     c.redeem_claim === 1 &&
     c.scratch_roll === 1 &&
@@ -216,12 +219,13 @@ async function main() {
       ? pass('summary_counts')
       : fail('summary_counts', JSON.stringify(c));
 
-    j?.items?.length === 5
+    j?.items?.length === 6
       ? pass('items_count')
       : fail('items_count', `got=${j?.items?.length}`);
 
     const names = (j?.items ?? []).map((i: { name: string }) => i.name);
-    names.join(',') === 'logout,scratch_roll,redeem_claim,login,app_open'
+    names.join(',') ===
+    'home_open,logout,scratch_roll,redeem_claim,login,app_open'
       ? pass('items_newest_first')
       : fail('items_newest_first', names.join(','));
 
@@ -246,9 +250,12 @@ async function main() {
       ? pass('app_open_detail')
       : fail('app_open_detail', JSON.stringify(open));
 
-    !(j?.items ?? []).some((i: { name: string }) => i.name === 'home_open')
-      ? pass('excludes_home_open')
-      : fail('excludes_home_open');
+    const homeOpen = (j?.items ?? []).find(
+      (i: { name: string }) => i.name === 'home_open',
+    );
+    homeOpen?.detail === 'v1.2.4'
+      ? pass('includes_home_open')
+      : fail('includes_home_open', JSON.stringify(homeOpen));
 
     !(j?.items ?? []).some((i: { name: string }) => i.name === 'screen_session')
       ? pass('excludes_screen_session')
@@ -309,6 +316,62 @@ async function main() {
       : fail('reject_client_login_forge', `${r.status} ${JSON.stringify(r.json)}`);
   }
 
+  // Live signed-in reopen path: heartbeat → home_open → activity feed.
+  const hbInstall = `dev_afe2e${stamp}`.slice(0, 20).toLowerCase();
+  {
+    const r = await req('POST', '/api/v1/devices/heartbeat', {
+      token: userTok,
+      body: {
+        installId: hbInstall,
+        brand: 'Google',
+        model: 'Pixel E2E',
+        androidVersion: '14',
+        appVersion: '9.9.9',
+        appVersionCode: 999,
+      },
+    });
+    r.status === 200 || r.status === 201
+      ? pass('heartbeat_live_ok', `status=${r.status}`)
+      : fail('heartbeat_live_ok', `${r.status} ${JSON.stringify(r.json)}`);
+
+    let homeRow: { id: string; propsJson: unknown } | null = null;
+    for (let i = 0; i < 12 && !homeRow; i += 1) {
+      await new Promise((res) => setTimeout(res, 150));
+      homeRow = await prisma.appAnalyticsEvent.findFirst({
+        where: { userId: user.id, name: 'home_open', installId: hbInstall },
+        select: { id: true, propsJson: true },
+      });
+    }
+    homeRow
+      ? pass('heartbeat_writes_home_open')
+      : fail('heartbeat_writes_home_open', 'no home_open row after heartbeat');
+
+    const feed = await req(
+      'GET',
+      `/api/v1/admin/users/${encodeURIComponent(user.id)}/activity-feed?days=7`,
+      { token: tok },
+    );
+    const items = feed.json?.items ?? [];
+    const hit = items.find((i: { name: string }) => i.name === 'home_open');
+    feed.status === 200 && hit?.detail === 'v9.9.9'
+      ? pass('feed_shows_heartbeat_home_open', hit?.detail)
+      : fail(
+          'feed_shows_heartbeat_home_open',
+          `status=${feed.status} hit=${JSON.stringify(hit)}`,
+        );
+
+    const list = await req('GET', '/api/v1/admin/users', { token: tok });
+    const row = (list.json?.users ?? []).find(
+      (u: { id: string }) => u.id === user.id,
+    );
+    typeof row?.lastActiveHoursAgo === 'number' && row.lastActiveHoursAgo < 1
+      ? pass('last_active_fresh_after_heartbeat', String(row.lastActiveHoursAgo))
+      : fail(
+          'last_active_fresh_after_heartbeat',
+          JSON.stringify(row ?? list.json),
+        );
+  }
+
   const root = path.join(__dirname, '..', '..');
   const uiFiles = [
     'admin/src/components/users-desk/UsersActivityFeed.tsx',
@@ -328,6 +391,20 @@ async function main() {
   }
   if (uiOk) pass('ui_files_under_400');
 
+  const feedUi = fs.readFileSync(
+    path.join(root, 'admin/src/components/users-desk/UsersActivityFeed.tsx'),
+    'utf8',
+  );
+  const feedApi = fs.readFileSync(
+    path.join(root, 'admin/src/components/users-desk/users-api.ts'),
+    'utf8',
+  );
+  feedUi.includes('home_open') &&
+  feedUi.includes('Opens') &&
+  feedApi.includes('"home_open"')
+    ? pass('ui_wires_home_open')
+    : fail('ui_wires_home_open');
+
   const drawer = fs.readFileSync(
     path.join(root, 'admin/src/components/users-desk/UsersDetailDrawer.tsx'),
     'utf8',
@@ -336,7 +413,10 @@ async function main() {
     ? pass('drawer_wires_activity_feed')
     : fail('drawer_wires_activity_feed');
 
-  await prisma.appAnalyticsEvent.deleteMany({ where: { installId } });
+  await prisma.appAnalyticsEvent.deleteMany({
+    where: { OR: [{ installId }, { installId: hbInstall }] },
+  });
+  await prisma.deviceInstall.deleteMany({ where: { installId: hbInstall } });
   await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } });
   await prisma.admin.deleteMany({ where: { id: noMod.id } });
   pass('cleanup');

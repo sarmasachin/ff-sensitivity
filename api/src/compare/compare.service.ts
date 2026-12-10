@@ -12,8 +12,8 @@ import {
 } from './compare-promax-offset';
 import { normalizeCompareEngine } from './compare-promax-peer-load';
 
-/** Latest unique users shown on Compare with Free Fire table. */
-const LIST_USERS = 50;
+/** Newest saves shown on the Compare table. Older rows stay in the database. */
+const LIST_ROWS = 50;
 const DAILY_LIMIT = 30;
 
 type LatestCompareRow = {
@@ -56,47 +56,44 @@ export class CompareService {
     const [matched, everyone, recent] = await Promise.all([
       fingers && role ? this.sumOffset(fingers, role) : Promise.resolve({ sum: 0, n: 0 }),
       this.sumOffset(),
-      // One latest row per user, then newest 50 users — spam saves cannot crowd out peers.
+      // Newest 50 saves. Older rows are not deleted and still count in sumOffset.
       this.prisma.$queryRaw<LatestCompareRow[]>`
-        SELECT * FROM (
-          SELECT DISTINCT ON (sc.user_id)
-            sc.id,
-            sc.user_id,
-            u.display_name,
-            sc.device_label,
-            sc.fingers,
-            sc.role,
-            sc.dpi_preference,
-            sc.screen_guard,
-            sc.feedback,
-            sc.suggested_general,
-            sc.suggested_red_dot,
-            sc.suggested_scope_2x,
-            sc.suggested_scope_4x,
-            sc.suggested_sniper,
-            sc.suggested_free_look,
-            sc.suggested_fire_button,
-            sc.actual_general,
-            sc.actual_red_dot,
-            sc.actual_scope_2x,
-            sc.actual_scope_4x,
-            sc.actual_sniper,
-            sc.actual_free_look,
-            sc.actual_fire_button,
-            sc.created_at
-          FROM sensitivity_compares sc
-          INNER JOIN users u ON u.id = sc.user_id
-          WHERE u.email NOT LIKE 'e2e.promax.%'
-            AND u.google_sub NOT LIKE 'e2e-promax-%'
-            AND u.display_name NOT IN (
-              'ProMax Peer A',
-              'ProMax Peer B',
-              'ProMax E2E Viewer'
-            )
-          ORDER BY sc.user_id, sc.created_at DESC
-        ) latest
-        ORDER BY latest.created_at DESC
-        LIMIT ${LIST_USERS}
+        SELECT
+          sc.id,
+          sc.user_id,
+          u.display_name,
+          sc.device_label,
+          sc.fingers,
+          sc.role,
+          sc.dpi_preference,
+          sc.screen_guard,
+          sc.feedback,
+          sc.suggested_general,
+          sc.suggested_red_dot,
+          sc.suggested_scope_2x,
+          sc.suggested_scope_4x,
+          sc.suggested_sniper,
+          sc.suggested_free_look,
+          sc.suggested_fire_button,
+          sc.actual_general,
+          sc.actual_red_dot,
+          sc.actual_scope_2x,
+          sc.actual_scope_4x,
+          sc.actual_sniper,
+          sc.actual_free_look,
+          sc.actual_fire_button,
+          sc.created_at
+        FROM sensitivity_compares sc
+        INNER JOIN users u ON u.id = sc.user_id
+        WHERE u.email NOT LIKE 'e2e.promax.%'
+          AND u.google_sub NOT LIKE 'e2e-promax-%'
+          AND u.display_name NOT IN (
+            'ProMax Peer A',
+            'ProMax Peer B',
+            'ProMax E2E Viewer'
+          )
+        ORDER BY sc.created_at DESC
+        LIMIT ${LIST_ROWS}
       `,
     ]);
     const use = matched.n > 0 ? matched : everyone;

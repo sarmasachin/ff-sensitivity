@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocalActivity
-import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,7 +71,16 @@ fun DailyChallengeTodayTab(
             question = quizPlaceholderQuestion()
         }
     }
+    /** -1 until today's rules include adBonusCoins. Never show the local default. */
+    var adBonusCoins by remember { mutableIntStateOf(-1) }
+    fun publishAdBonusCoins() {
+        if (ChallengeQuizTimingConfig.adBonusCoinsLoaded) {
+            adBonusCoins = ChallengeQuizTimingConfig.adBonusCoins
+        }
+    }
+
     LaunchedEffect(quizSyncGen) {
+        publishAdBonusCoins()
         applyCachedQuiz()
         if (cachedReadyQuiz() != null && quizSyncGen > 0) {
             return@LaunchedEffect
@@ -81,6 +89,7 @@ fun DailyChallengeTodayTab(
             ChallengeRepository.syncToday(context)
         }
         result.onSuccess { payload ->
+            publishAdBonusCoins()
             payload.question?.let { question = it }
             applyCachedQuiz()
             if (payload.question == null && !quizQuestionReady(question.id)) {
@@ -281,35 +290,17 @@ fun DailyChallengeTodayTab(
         val adRemainingMs = remember(snapshot.nextAdAvailableAtMs, adTick) {
             (snapshot.nextAdAvailableAtMs - System.currentTimeMillis()).coerceAtLeast(0L)
         }
-        val adAvailable = snapshot.adAvailable
-        ChallengeTaskCard(
-            icon = Icons.Outlined.PlayCircle,
-            title = "Watch Ad Bonus",
-            subtitle = when {
-                !snapshot.adBonusEnabled -> "Ad bonus is turned off"
-                adAvailable -> "Watch a full ad to earn bonus coins"
-                else -> "Next Ad Available in ${formatAdCooldown(adRemainingMs)}"
-            },
-            done = !adAvailable && snapshot.adBonusEnabled,
-            actionLabel = when {
-                !snapshot.adBonusEnabled -> "Unavailable"
-                busy && adAvailable -> "Watch ad…"
-                adAvailable -> AdBonusAdConfig.buttonLabel
-                else -> "On cooldown"
-            },
-            actionEnabled = adAvailable && snapshot.adBonusEnabled && !busy,
-            onAction = {
-                DailyChallengeAdBonusGate.run(
-                    context = context,
-                    activity = context.findActivity(),
-                    busy = busy,
-                    scope = scope,
-                    setBusy = { busy = it },
-                    onClearError = onClearError,
-                    onError = onError,
-                    onSnapshot = onSnapshot
-                )
-            }
+        DailyChallengeAdBonusCard(
+            snapshot = snapshot,
+            adBonusCoins = adBonusCoins,
+            adRemainingMs = adRemainingMs,
+            busy = busy,
+            context = context,
+            scope = scope,
+            setBusy = { busy = it },
+            onClearError = onClearError,
+            onError = onError,
+            onSnapshot = onSnapshot
         )
         Spacer(modifier = Modifier.height(14.dp))
 
@@ -324,6 +315,7 @@ fun DailyChallengeTodayTab(
         }
         val checkInCoins = ChallengeQuizTimingConfig.checkinCoins
         val checkInBoostCoins = checkInCoins + 20
+        val checkInReward = if (checkInPlus > 0) checkInBoostCoins else checkInCoins
         if (ChallengeQuizTimingConfig.checkInEnabled) {
         ChallengeTaskCard(
             icon = Icons.Outlined.LocalActivity,
@@ -340,7 +332,7 @@ fun DailyChallengeTodayTab(
             actionLabel = when {
                 snapshot.checkedInToday -> "Claimed"
                 busy && needsCheckInAd -> "Watch ad…"
-                needsCheckInAd -> CheckInAdConfig.buttonLabel
+                needsCheckInAd -> ChallengeQuizTimingConfig.checkInAdButton(checkInReward)
                 checkInPlus > 0 -> "Collect +$checkInBoostCoins"
                 else -> "Collect +$checkInCoins"
             },
@@ -360,7 +352,8 @@ fun DailyChallengeTodayTab(
                         runAction("CHALLENGE_CHECKIN_FAILED", "Check-in failed") {
                             DailyChallengeStore.claimCheckIn(context)
                         }
-                    }
+                    },
+                    rewardCoins = checkInReward
                 )
             }
         )

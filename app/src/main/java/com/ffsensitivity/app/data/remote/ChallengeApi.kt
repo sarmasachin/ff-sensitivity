@@ -78,6 +78,11 @@ object ChallengeApi {
                         ChallengeQuizTimingConfig.quizEnabled =
                             rules.optBoolean("quizEnabled", true)
                     }
+                    if (rules.has("adBonusCoins") && !rules.isNull("adBonusCoins")) {
+                        ChallengeQuizTimingConfig.noteAdBonusCoins(
+                            rules.optInt("adBonusCoins", 0)
+                        )
+                    }
                 }
                 val qObj = root.optJSONObject("question")
                 val question = if (qObj != null) {

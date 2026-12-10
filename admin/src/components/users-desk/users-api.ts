@@ -28,7 +28,13 @@ export type UserScreenJourney = {
 
 export type UserActivityItem = {
   id: string;
-  name: "app_open" | "login" | "redeem_claim" | "scratch_roll" | "logout";
+  name:
+    | "app_open"
+    | "home_open"
+    | "login"
+    | "redeem_claim"
+    | "scratch_roll"
+    | "logout";
   detail: string | null;
   at: string;
 };
@@ -40,6 +46,7 @@ export type UserActivityFeed = {
     total: number;
     counts: {
       app_open: number;
+      home_open: number;
       login: number;
       redeem_claim: number;
       scratch_roll: number;

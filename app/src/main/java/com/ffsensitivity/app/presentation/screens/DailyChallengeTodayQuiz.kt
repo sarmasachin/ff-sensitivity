@@ -75,6 +75,7 @@ internal fun DailyChallengeTodayQuizSection(
         phase = snapshot.quizPhase,
         countdownEndsAtMs = snapshot.quizCountdownEndsAtMs,
         quizBoostReady = quizDouble > 0,
+        submitRequiresAd = needsQuizAd && !quizAwaitingAd,
         actionEnabled = if (quizAwaitingAd) !busy else quizCanSubmit,
         submitLabel = when {
             quizAwaitingAd && busy -> "Watch ad…"
@@ -82,7 +83,7 @@ internal fun DailyChallengeTodayQuizSection(
             quizAwaitingAd -> "Unlock New Question"
             !quizReady -> "Loading quiz…"
             busy && needsQuizAd -> "Watch ad…"
-            needsQuizAd -> QuizAdConfig.buttonLabel
+            needsQuizAd -> "Submit Answer"
             else -> "Submit Answer"
         },
         onSubmit = {

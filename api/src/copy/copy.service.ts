@@ -71,7 +71,17 @@ export class CopyService {
         supportLabel: String(legal.supportLabel ?? d.legal.supportLabel),
         storeLabel: String(legal.storeLabel ?? d.legal.storeLabel),
       },
+      tabs: {
+        home: this.tabLabel(legal.homeTab, d.tabs.home),
+        redeem: this.tabLabel(legal.redeemTab, d.tabs.redeem),
+        stylish: this.tabLabel(legal.stylishTab, d.tabs.stylish),
+      },
     };
+  }
+
+  private tabLabel(raw: unknown, fallback: string): string {
+    const text = typeof raw === 'string' ? raw.trim() : '';
+    return text || fallback;
   }
 
   async ensureDefaults() {
@@ -106,7 +116,31 @@ export class CopyService {
     };
   }
 
-  private normalizePayload(dto: SaveCopyConfigDto): CopyBundle {
+  private normalizeTabs(
+    dto: SaveCopyConfigDto,
+    previous: CopyBundle['tabs'],
+  ): CopyBundle['tabs'] {
+    if (!dto.tabs) return previous;
+    const home = sanitizeCopyText(dto.tabs.home, 16);
+    const redeem = sanitizeCopyText(dto.tabs.redeem, 16);
+    const stylish = sanitizeCopyText(dto.tabs.stylish, 16);
+    if (!home || !redeem || !stylish) {
+      throw new AppError(
+        'COPY_BAD_TABS',
+        'Home tab labels are required.',
+        400,
+      );
+    }
+    assertSafeCopyText(home, 'Home tab');
+    assertSafeCopyText(redeem, 'Redeem tab');
+    assertSafeCopyText(stylish, 'Stylish tab');
+    return { home, redeem, stylish };
+  }
+
+  private normalizePayload(
+    dto: SaveCopyConfigDto,
+    previousTabs: CopyBundle['tabs'],
+  ): CopyBundle {
     const rateTitle = sanitizeCopyText(dto.rate.title, 120);
     const rateBody = sanitizeCopyMultiline(dto.rate.body, 400);
     const primaryCta = sanitizeCopyText(dto.rate.primaryCta, 60);
@@ -169,6 +203,7 @@ export class CopyService {
     assertSafeCopyText(supportLabel, 'Support label');
     assertSafeCopyText(storeLabel, 'Store label');
 
+    const tabs = this.normalizeTabs(dto, previousTabs);
     return {
       rate: {
         enabled: Boolean(dto.rate.enabled),
@@ -181,19 +216,25 @@ export class CopyService {
       share: { sheetTitle, bodyTemplate, footerLine, hashtags },
       about: { headline, blurb, versionPrefix, websiteCta, privacyCta },
       legal: { privacyLabel, termsLabel, supportLabel, storeLabel },
+      tabs,
     };
   }
 
   async adminSave(adminId: string, dto: SaveCopyConfigDto) {
-    await this.ensureDefaults();
-    const bundle = this.normalizePayload(dto);
+    const existing = this.toBundle(await this.ensureDefaults());
+    const bundle = this.normalizePayload(dto, existing.tabs);
     const row = await this.prisma.copyConfig.update({
       where: { id: CONFIG_ID },
       data: {
         rateJson: bundle.rate,
         shareJson: bundle.share,
         aboutJson: bundle.about,
-        legalJson: bundle.legal,
+        legalJson: {
+          ...bundle.legal,
+          homeTab: bundle.tabs.home,
+          redeemTab: bundle.tabs.redeem,
+          stylishTab: bundle.tabs.stylish,
+        },
       },
     });
     await this.prisma.auditLog.create({

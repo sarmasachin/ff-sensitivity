@@ -12,7 +12,11 @@ object DeviceInfoFetcher {
 
     private const val PKG_FF = "com.dts.freefireth"
     private const val PKG_FF_MAX = "com.dts.freefiremax"
-    private const val PKG_FF_INDIA = "com.dts.freefireind"
+    /** Play Store Free Fire India, then the older package id. */
+    private val PKG_FF_INDIA = listOf(
+        "com.garena.game.ffi",
+        "com.dts.freefireind"
+    )
 
     fun fetch(context: Context): DeviceInfo {
         val appContext = context.applicationContext
@@ -92,7 +96,7 @@ object DeviceInfoFetcher {
         val gyro = hasGyro(appContext)
         val ff = isPackageInstalled(appContext, PKG_FF)
         val ffMax = isPackageInstalled(appContext, PKG_FF_MAX)
-        val ffIndia = isPackageInstalled(appContext, PKG_FF_INDIA)
+        val ffIndia = PKG_FF_INDIA.any { isPackageInstalled(appContext, it) }
 
         return DeviceInfo(
             brand = brand,

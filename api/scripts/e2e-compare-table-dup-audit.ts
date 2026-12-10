@@ -24,8 +24,10 @@ async function main() {
     'app/src/main/java/com/ffsensitivity/app/presentation/screens/CompareSensitivityComponents.kt',
   );
 
-  checks.api_distinct_on_user =
-    /DISTINCT ON \(sc\.user_id\)/.test(service);
+  checks.api_newest_rows_not_distinct =
+    /ORDER BY sc\.created_at DESC/.test(service) &&
+    /LIMIT \$\{LIST_ROWS\}/.test(service) &&
+    !/DISTINCT ON \(sc\.user_id\)/.test(service);
   checks.ui_single_table_branch =
     /when \(savedViewMode\) \{[\s\S]*?ALL_IN_ONE[\s\S]*?CompareSavedSensiTable[\s\S]*?PER_PLAYER[\s\S]*?CompareSavedPerPlayerTables/.test(
       screen,
@@ -47,38 +49,24 @@ async function main() {
       actual_fire_button: number;
     }>
   >(`
-    SELECT * FROM (
-      SELECT DISTINCT ON (sc.user_id)
-        u.display_name,
-        sc.user_id::text AS user_id,
-        sc.actual_general,
-        sc.actual_red_dot,
-        sc.actual_fire_button
-      FROM sensitivity_compares sc
-      JOIN users u ON u.id = sc.user_id
-      ORDER BY sc.user_id, sc.created_at DESC
-    ) latest
-    ORDER BY latest.created_at DESC NULLS LAST
+    SELECT
+      u.display_name,
+      sc.user_id::text AS user_id,
+      sc.actual_general,
+      sc.actual_red_dot,
+      sc.actual_fire_button
+    FROM sensitivity_compares sc
+    JOIN users u ON u.id = sc.user_id
+    WHERE u.email NOT LIKE 'e2e.promax.%'
+      AND u.google_sub NOT LIKE 'e2e-promax-%'
+      AND u.display_name NOT IN (
+        'ProMax Peer A',
+        'ProMax Peer B',
+        'ProMax E2E Viewer'
+      )
+    ORDER BY sc.created_at DESC
     LIMIT 50
-  `).catch(async () => {
-    // created_at may not be in outer select — fallback
-    return prisma.$queryRawUnsafe(`
-      SELECT * FROM (
-        SELECT DISTINCT ON (sc.user_id)
-          u.display_name,
-          sc.user_id::text AS user_id,
-          sc.actual_general,
-          sc.actual_red_dot,
-          sc.actual_fire_button,
-          sc.created_at
-        FROM sensitivity_compares sc
-        JOIN users u ON u.id = sc.user_id
-        ORDER BY sc.user_id, sc.created_at DESC
-      ) latest
-      ORDER BY latest.created_at DESC
-      LIMIT 50
-    `);
-  });
+  `);
 
   const byName: Record<string, number> = {};
   const bySensi: Record<string, number> = {};
@@ -104,16 +92,11 @@ async function main() {
     .filter(([, n]) => n > 1)
     .sort((a, b) => b[1] - a[1]);
 
-  checks.list_unique_user_ids =
-    byUser.size === (listLike as unknown[]).length;
-  checks.root_cause_is_seed_peers =
-    repeatedNames.some(
-      ([name, n]) =>
-        (name === 'ProMax Peer A' || name === 'ProMax Peer B') && n >= 2,
-    );
+  const rowCount = (listLike as unknown[]).length;
+  checks.list_at_most_50 = rowCount <= 50;
 
   notes.push(
-    `Latest-50 unique user_ids=${byUser.size}, rows=${(listLike as unknown[]).length}`,
+    `Newest-50 rows=${rowCount}, distinct user_ids=${byUser.size}`,
   );
   notes.push(
     `Repeated display names: ${JSON.stringify(repeatedNames.slice(0, 5))}`,
@@ -122,7 +105,7 @@ async function main() {
     `Repeated sensi fingerprints: ${JSON.stringify(repeatedSensi.slice(0, 5))}`,
   );
   notes.push(
-    'UI does not paint the table 2–3 times. Same name + same values appear because many seed peer user accounts (ProMax Peer A/B) share identical sensi.',
+    'Same name can appear more than once: the table shows the newest 50 saves, not one row per user. Older saves stay in the database.',
   );
 
   const failed = Object.entries(checks)

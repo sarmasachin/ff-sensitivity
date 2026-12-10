@@ -12,6 +12,7 @@ const TABS: { id: CopyTabId; label: string; hint: string }[] = [
   { id: "share", label: "Share", hint: "Sheet · template" },
   { id: "about", label: "About", hint: "Blurbs · CTAs" },
   { id: "legal", label: "Legal", hint: "Link labels" },
+  { id: "tabs", label: "Home tabs", hint: "Bottom bar text" },
 ];
 
 export function CopyTabs({ active, onChange }: Props) {

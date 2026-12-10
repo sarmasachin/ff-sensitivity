@@ -75,6 +75,40 @@ object ChallengeQuizTimingConfig {
                 if (field <= 0) 0 else ((field + 59) / 60).coerceIn(1, 168)
         }
 
+    /**
+     * Coins paid for one completed Watch Ad Bonus (`challenge_config.adBonusCoins`).
+     * Shown on the button only after [noteAdBonusCoins] — never the local default.
+     */
+    @Volatile
+    var adBonusCoins: Int = 30
+        private set
+
+    /** True after today's challenge rules included `adBonusCoins`. */
+    @Volatile
+    var adBonusCoinsLoaded: Boolean = false
+        private set
+
+    fun noteAdBonusCoins(value: Int) {
+        adBonusCoins = value.coerceIn(0, 100_000)
+        adBonusCoinsLoaded = true
+    }
+
+    fun adBonusSubtitle(coins: Int): String =
+        "Watch a full ad to earn +${coins.coerceIn(0, 100_000)} coins"
+
+    fun adBonusButton(coins: Int): String =
+        "Watch ad · get +${coins.coerceIn(0, 100_000)} coins"
+
+    fun adBonusIncomplete(coins: Int): String =
+        "Watch the full ad to claim +${coins.coerceIn(0, 100_000)} coins."
+
+    /** Check-in opt-in. Amount is the coins the server will pay, not the remote button label. */
+    fun checkInAdButton(coins: Int): String =
+        "Watch ad · get +${coins.coerceIn(0, 100_000)} coins"
+
+    fun checkInIncomplete(coins: Int): String =
+        "Watch the full ad to claim +${coins.coerceIn(0, 100_000)} coins."
+
     fun lockDurationMs(): Long = wrongAnswerLockMinutes * 60L * 1000L
 
     fun openWindowMs(): Long = quizOpenWindowHours * 60L * 60L * 1000L

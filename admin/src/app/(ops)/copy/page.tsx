@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CopyAboutCard } from "@/components/copy-desk/CopyAboutCard";
 import { CopyCapabilities } from "@/components/copy-desk/CopyCapabilities";
+import { CopyHomeTabsCard } from "@/components/copy-desk/CopyHomeTabsCard";
 import { CopyHeader } from "@/components/copy-desk/CopyHeader";
 import { CopyLegalCard } from "@/components/copy-desk/CopyLegalCard";
 import { CopyRateCard } from "@/components/copy-desk/CopyRateCard";
@@ -19,6 +20,7 @@ import {
   validateCopyAbout,
   validateCopyLegal,
   validateCopyRate,
+  validateCopyTabs,
   validateCopyShare,
   type CopyRemoteConfig,
   type CopyTabId,
@@ -30,6 +32,7 @@ function cloneDefaults(): CopyRemoteConfig {
     share: { ...COPY_DEFAULT_CONFIG.share },
     about: { ...COPY_DEFAULT_CONFIG.about },
     legal: { ...COPY_DEFAULT_CONFIG.legal },
+    tabs: { ...COPY_DEFAULT_CONFIG.tabs },
   };
 }
 
@@ -70,7 +73,15 @@ export default function CopyPage() {
     setLoading(true);
     setError(null);
     try {
-      setConfig(await fetchCopyConfig());
+      const loaded = await fetchCopyConfig();
+      setConfig({
+        ...loaded,
+        tabs: {
+          home: loaded.tabs?.home || COPY_DEFAULT_CONFIG.tabs.home,
+          redeem: loaded.tabs?.redeem || COPY_DEFAULT_CONFIG.tabs.redeem,
+          stylish: loaded.tabs?.stylish || COPY_DEFAULT_CONFIG.tabs.stylish,
+        },
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load copy.");
     } finally {
@@ -117,12 +128,26 @@ export default function CopyPage() {
       setTab("legal");
       return;
     }
+    const tabsErr = validateCopyTabs(config.tabs);
+    if (tabsErr) {
+      setError(tabsErr);
+      setNotice(null);
+      setTab("tabs");
+      return;
+    }
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
       const saved = await saveCopyConfigApi(config);
-      setConfig(saved);
+      setConfig({
+        ...saved,
+        tabs: {
+          home: saved.tabs?.home || COPY_DEFAULT_CONFIG.tabs.home,
+          redeem: saved.tabs?.redeem || COPY_DEFAULT_CONFIG.tabs.redeem,
+          stylish: saved.tabs?.stylish || COPY_DEFAULT_CONFIG.tabs.stylish,
+        },
+      });
       setNotice(
         `Copy published — rate ${saved.rate.enabled ? "ON" : "OFF"} · ${computeCopyStats(saved).chars.toLocaleString()} chars · min sessions ${saved.rate.minSessions}.`,
       );
@@ -203,6 +228,13 @@ export default function CopyPage() {
             <CopyAboutCard
               about={config.about}
               onChange={(about) => setConfig((c) => ({ ...c, about }))}
+            />
+          ) : null}
+
+          {tab === "tabs" ? (
+            <CopyHomeTabsCard
+              tabs={config.tabs}
+              onChange={(tabs) => setConfig((c) => ({ ...c, tabs }))}
             />
           ) : null}
 

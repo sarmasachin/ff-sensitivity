@@ -395,7 +395,7 @@ internal fun CompareSavedSensiTable(
             .padding(vertical = 10.dp)
     ) {
         Text(
-            text = "LATEST ${entries.size} PLAYERS · SAVED FF SENSI",
+            text = "LATEST ${entries.size} SAVES · SAVED FF SENSI",
             color = Amber,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
@@ -426,7 +426,7 @@ internal fun CompareSavedPerPlayerTables(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            text = "LATEST ${entries.size} PLAYERS · ONE TABLE EACH",
+            text = "LATEST ${entries.size} SAVES · ONE TABLE EACH",
             color = Amber,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,

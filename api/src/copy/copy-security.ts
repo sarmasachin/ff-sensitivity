@@ -138,5 +138,10 @@ export const DEFAULT_COPY_CONFIG = {
     supportLabel: 'Contact support',
     storeLabel: 'Rate on Google Play',
   },
+  tabs: {
+    home: 'Home',
+    redeem: 'Redeem',
+    stylish: 'Stylish',
+  },
 };
 // --- End: Copy CMS live wire (Sachin) ---

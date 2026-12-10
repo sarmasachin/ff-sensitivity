@@ -75,10 +75,12 @@ async function main() {
   `);
   checks.db_no_fake_compare_rows = (fakeNameCompares[0]?.n ?? 0) === 0;
 
-  // List query shape still DISTINCT + LIMIT 50
-  checks.list_still_distinct_50 =
-    /DISTINCT ON \(sc\.user_id\)/.test(service) &&
-    /const LIST_USERS = 50/.test(service);
+  // Newest 50 saves, older rows kept. E2E peer filter stays.
+  checks.list_newest_50_keeps_older =
+    /const LIST_ROWS = 50/.test(service) &&
+    /ORDER BY sc\.created_at DESC/.test(service) &&
+    /LIMIT \$\{LIST_ROWS\}/.test(service) &&
+    !/DISTINCT ON \(sc\.user_id\)/.test(service);
 
   notes.push(`fakeUsersLeft=${fakeLeft}`);
   notes.push(`fakeCompareRows=${fakeNameCompares[0]?.n ?? 0}`);

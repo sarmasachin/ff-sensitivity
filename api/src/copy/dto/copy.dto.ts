@@ -1,6 +1,7 @@
 import {
   IsBoolean,
   IsInt,
+  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -111,6 +112,23 @@ export class CopyLegalDto {
   storeLabel!: string;
 }
 
+export class CopyTabsDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(16)
+  home!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(16)
+  redeem!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(16)
+  stylish!: string;
+}
+
 export class SaveCopyConfigDto {
   @ValidateNested()
   @Type(() => CopyRateDto)
@@ -127,5 +145,10 @@ export class SaveCopyConfigDto {
   @ValidateNested()
   @Type(() => CopyLegalDto)
   legal!: CopyLegalDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CopyTabsDto)
+  tabs?: CopyTabsDto;
 }
 // --- End: Copy CMS live wire (Sachin) ---
