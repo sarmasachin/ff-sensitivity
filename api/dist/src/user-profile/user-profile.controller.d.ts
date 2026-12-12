@@ -34,5 +34,9 @@ export declare class UserProfileController {
     }>;
     deleteAccount(user: AuthUser): Promise<{
         ok: true;
+        mailSent?: undefined;
+    } | {
+        ok: true;
+        mailSent: boolean;
     }>;
 }

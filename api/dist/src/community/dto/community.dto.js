@@ -147,10 +147,17 @@ __decorate([
 ], SubmitCommunityPostDto.prototype, "freeLook", void 0);
 class UpdateCommunityStatusDto {
     status;
+    note;
 }
 exports.UpdateCommunityStatusDto = UpdateCommunityStatusDto;
 __decorate([
     (0, class_validator_1.IsIn)([...exports.COMMUNITY_STATUSES]),
     __metadata("design:type", Object)
 ], UpdateCommunityStatusDto.prototype, "status", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(400),
+    __metadata("design:type", String)
+], UpdateCommunityStatusDto.prototype, "note", void 0);
 //# sourceMappingURL=community.dto.js.map

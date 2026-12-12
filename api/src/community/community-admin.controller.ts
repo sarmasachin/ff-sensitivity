@@ -53,6 +53,7 @@ export class CommunityAdminController {
       admin.id,
       id.trim(),
       dto.status as CommunityPostStatus,
+      dto.note,
     );
   }
 

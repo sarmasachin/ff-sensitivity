@@ -25,9 +25,15 @@ export declare class CopyLegalDto {
     supportLabel: string;
     storeLabel: string;
 }
+export declare class CopyTabsDto {
+    home: string;
+    redeem: string;
+    stylish: string;
+}
 export declare class SaveCopyConfigDto {
     rate: CopyRateDto;
     share: CopyShareDto;
     about: CopyAboutDto;
     legal: CopyLegalDto;
+    tabs?: CopyTabsDto;
 }

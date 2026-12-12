@@ -12,9 +12,11 @@ const config_1 = require("@nestjs/config");
 const jwt_1 = require("@nestjs/jwt");
 const passport_1 = require("@nestjs/passport");
 const analytics_module_1 = require("../analytics/analytics.module");
+const app_config_module_1 = require("../app-config/app-config.module");
 const user_auth_controller_1 = require("./user-auth.controller");
 const user_auth_service_1 = require("./user-auth.service");
 const user_jwt_strategy_1 = require("./user-jwt.strategy");
+const welcome_mail_service_1 = require("./welcome-mail.service");
 let UserAuthModule = class UserAuthModule {
 };
 exports.UserAuthModule = UserAuthModule;
@@ -23,6 +25,7 @@ exports.UserAuthModule = UserAuthModule = __decorate([
         imports: [
             passport_1.PassportModule,
             analytics_module_1.AnalyticsModule,
+            app_config_module_1.AppConfigModule,
             jwt_1.JwtModule.registerAsync({
                 imports: [config_1.ConfigModule],
                 inject: [config_1.ConfigService],
@@ -32,7 +35,7 @@ exports.UserAuthModule = UserAuthModule = __decorate([
             }),
         ],
         controllers: [user_auth_controller_1.UserAuthController],
-        providers: [user_auth_service_1.UserAuthService, user_jwt_strategy_1.UserJwtStrategy],
+        providers: [user_auth_service_1.UserAuthService, user_jwt_strategy_1.UserJwtStrategy, welcome_mail_service_1.WelcomeMailService],
         exports: [user_auth_service_1.UserAuthService],
     })
 ], UserAuthModule);

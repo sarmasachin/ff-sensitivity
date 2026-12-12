@@ -36,12 +36,16 @@ export async function fetchCommunityStats(): Promise<CommunityStatsDto> {
 export async function patchCommunityStatus(
   id: string,
   status: CommunityStatus,
-): Promise<CommunityListRow> {
-  return apiFetch<CommunityListRow>(
+  note?: string,
+): Promise<CommunityListRow & { mailSent?: boolean | null }> {
+  return apiFetch<CommunityListRow & { mailSent?: boolean | null }>(
     `/api/v1/admin/community/posts/${encodeURIComponent(id)}/status`,
     {
       method: "PATCH",
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({
+        status,
+        ...(note?.trim() ? { note: note.trim().slice(0, 400) } : {}),
+      }),
     },
   );
 }

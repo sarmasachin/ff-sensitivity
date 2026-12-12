@@ -3,6 +3,7 @@ export declare class AppStatusDto {
     maintenanceMessage: string;
     forceUpdate: boolean;
     softUpdatePrompt: boolean;
+    welcomeMailEnabled: boolean;
     minVersionCode: number;
     minVersionName: string;
 }

@@ -10,6 +10,7 @@ export declare const DEFAULT_APP_CONFIG: {
         maintenanceMessage: string;
         forceUpdate: boolean;
         softUpdatePrompt: boolean;
+        welcomeMailEnabled: boolean;
         minVersionCode: number;
         minVersionName: string;
     };

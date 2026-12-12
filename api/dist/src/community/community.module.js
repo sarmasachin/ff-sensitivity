@@ -13,6 +13,7 @@ const community_controller_1 = require("./community.controller");
 const community_admin_controller_1 = require("./community-admin.controller");
 const community_service_1 = require("./community.service");
 const community_module_guard_1 = require("./community-module.guard");
+const community_moderation_mail_service_1 = require("./community-moderation-mail.service");
 let CommunityModule = class CommunityModule {
 };
 exports.CommunityModule = CommunityModule;
@@ -20,7 +21,11 @@ exports.CommunityModule = CommunityModule = __decorate([
     (0, common_1.Module)({
         imports: [auth_module_1.AuthModule],
         controllers: [community_controller_1.CommunityController, community_admin_controller_1.CommunityAdminController],
-        providers: [community_service_1.CommunityService, community_module_guard_1.CommunityModuleGuard],
+        providers: [
+            community_service_1.CommunityService,
+            community_module_guard_1.CommunityModuleGuard,
+            community_moderation_mail_service_1.CommunityModerationMailService,
+        ],
     })
 ], CommunityModule);
 //# sourceMappingURL=community.module.js.map

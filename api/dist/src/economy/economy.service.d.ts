@@ -92,6 +92,7 @@ export declare class EconomyService {
         displayName: string;
         createdAt: Date;
         updatedAt: Date;
+        dataDeletedAt: Date | null;
         googleSub: string;
         photoUrl: string | null;
         coins: number;
@@ -107,7 +108,6 @@ export declare class EconomyService {
         region: string;
         notifyPush: boolean;
         tokenVersion: number;
-        dataDeletedAt: Date | null;
         googleBanned: boolean;
     }>;
     private requireUser;

@@ -10,13 +10,14 @@ exports.UserProfileModule = void 0;
 const common_1 = require("@nestjs/common");
 const user_profile_controller_1 = require("./user-profile.controller");
 const user_profile_service_1 = require("./user-profile.service");
+const account_deleted_mail_service_1 = require("./account-deleted-mail.service");
 let UserProfileModule = class UserProfileModule {
 };
 exports.UserProfileModule = UserProfileModule;
 exports.UserProfileModule = UserProfileModule = __decorate([
     (0, common_1.Module)({
         controllers: [user_profile_controller_1.UserProfileController],
-        providers: [user_profile_service_1.UserProfileService],
+        providers: [user_profile_service_1.UserProfileService, account_deleted_mail_service_1.AccountDeletedMailService],
     })
 ], UserProfileModule);
 //# sourceMappingURL=user-profile.module.js.map

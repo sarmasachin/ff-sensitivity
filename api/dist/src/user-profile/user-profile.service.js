@@ -13,11 +13,14 @@ exports.UserProfileService = void 0;
 const common_1 = require("@nestjs/common");
 const app_error_1 = require("../common/errors/app-error");
 const prisma_service_1 = require("../prisma/prisma.service");
+const account_deleted_mail_service_1 = require("./account-deleted-mail.service");
 const user_profile_options_1 = require("./user-profile.options");
 let UserProfileService = class UserProfileService {
     prisma;
-    constructor(prisma) {
+    deletedMail;
+    constructor(prisma, deletedMail) {
         this.prisma = prisma;
+        this.deletedMail = deletedMail;
     }
     async get(userId) {
         const user = await this.load(userId);
@@ -55,6 +58,8 @@ let UserProfileService = class UserProfileService {
         if (before.dataDeletedAt) {
             return { ok: true };
         }
+        const mailTo = before.email;
+        const mailName = before.displayName;
         await this.prisma.$transaction(async (tx) => {
             await tx.communityPostReport.deleteMany({ where: { userId } });
             await tx.communityPost.deleteMany({ where: { userId } });
@@ -103,7 +108,11 @@ let UserProfileService = class UserProfileService {
                 },
             });
         });
-        return { ok: true };
+        const mailSent = await this.deletedMail.sendConfirmation({
+            to: mailTo,
+            displayName: mailName,
+        });
+        return { ok: true, mailSent };
     }
     async syncPush(userId, notifyPush) {
         if (!notifyPush) {
@@ -158,6 +167,7 @@ let UserProfileService = class UserProfileService {
 exports.UserProfileService = UserProfileService;
 exports.UserProfileService = UserProfileService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        account_deleted_mail_service_1.AccountDeletedMailService])
 ], UserProfileService);
 //# sourceMappingURL=user-profile.service.js.map

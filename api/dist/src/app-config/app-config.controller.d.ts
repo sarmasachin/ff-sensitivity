@@ -8,6 +8,7 @@ export declare class AppConfigController {
             maintenanceMessage: string;
             forceUpdate: boolean;
             softUpdatePrompt: boolean;
+            welcomeMailEnabled: boolean;
             minVersionCode: number;
             minVersionName: string;
         };

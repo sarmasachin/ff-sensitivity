@@ -51,6 +51,12 @@ export function AppControlStatusCard({ status, onChange }: Props) {
           title="Soft update prompt"
           body="Optional banner when a newer build is available."
         />
+        <AppControlToggle
+          checked={status.welcomeMailEnabled}
+          onChange={(v) => patch({ welcomeMailEnabled: v })}
+          title="Welcome email"
+          body="On = send welcome mail on first signup / rejoin. Off = no welcome email (today or until turned back on). Never on every login."
+        />
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">

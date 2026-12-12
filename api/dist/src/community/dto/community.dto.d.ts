@@ -20,4 +20,5 @@ export declare class SubmitCommunityPostDto {
 }
 export declare class UpdateCommunityStatusDto {
     status: (typeof COMMUNITY_STATUSES)[number];
+    note?: string;
 }

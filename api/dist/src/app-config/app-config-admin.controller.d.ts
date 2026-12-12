@@ -10,6 +10,7 @@ export declare class AppConfigAdminController {
             maintenanceMessage: string;
             forceUpdate: boolean;
             softUpdatePrompt: boolean;
+            welcomeMailEnabled: boolean;
             minVersionCode: number;
             minVersionName: string;
         };
@@ -29,6 +30,7 @@ export declare class AppConfigAdminController {
             maintenanceMessage: string;
             forceUpdate: boolean;
             softUpdatePrompt: boolean;
+            welcomeMailEnabled: boolean;
             minVersionCode: number;
             minVersionName: string;
         };

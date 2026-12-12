@@ -30,5 +30,10 @@ export declare class CopyPublicController {
             supportLabel: string;
             storeLabel: string;
         };
+        tabs: {
+            home: string;
+            redeem: string;
+            stylish: string;
+        };
     }>;
 }

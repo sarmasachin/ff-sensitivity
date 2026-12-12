@@ -7,6 +7,9 @@ import { AppError } from '../common/errors/app-error';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { optionalInstallId } from '../analytics/analytics-security';
 import { GoogleAuthDto } from './dto/google-auth.dto';
+import { AppConfigService } from '../app-config/app-config.service';
+import { WelcomeMailService } from './welcome-mail.service';
+import { welcomeMailPlan } from './welcome-once';
 
 // --- Start: Redeem live wire (Sachin) ---
 @Injectable()
@@ -18,6 +21,8 @@ export class UserAuthService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly analytics: AnalyticsService,
+    private readonly appConfig: AppConfigService,
+    private readonly welcomeMail: WelcomeMailService,
   ) {
     this.googleClient = new OAuth2Client(
       this.config.getOrThrow<string>('GOOGLE_WEB_CLIENT_ID'),
@@ -75,6 +80,7 @@ export class UserAuthService {
       select: { isActive: true, dataDeletedAt: true, googleBanned: true },
     });
     const rejoining = !!existing?.dataDeletedAt && !existing.googleBanned;
+    const welcomePlan = welcomeMailPlan(existing);
     if (
       existing &&
       (existing.googleBanned || (!existing.isActive && !rejoining))
@@ -123,6 +129,15 @@ export class UserAuthService {
 
     if (!user.isActive) {
       throw new AppError('AUTH_SUSPENDED', 'This account is suspended.', 403);
+    }
+
+    // Welcome only on first signup / rejoin — and only when admin toggle is on.
+    if (welcomePlan.send && (await this.appConfig.isWelcomeMailEnabled())) {
+      void this.welcomeMail.sendWelcome({
+        to: user.email,
+        displayName: user.displayName,
+        returning: welcomePlan.returning,
+      });
     }
 
     // Server-owned login ping for Users drawer activity feed (not client-postable).

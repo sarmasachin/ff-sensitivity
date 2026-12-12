@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/errors/app-error';
 import { PrismaService } from '../prisma/prisma.service';
+import { AccountDeletedMailService } from './account-deleted-mail.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import {
   PROFILE_ROLES,
@@ -12,7 +13,10 @@ import {
 
 @Injectable()
 export class UserProfileService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly deletedMail: AccountDeletedMailService,
+  ) {}
 
   async get(userId: string) {
     const user = await this.load(userId);
@@ -52,6 +56,8 @@ export class UserProfileService {
     if (before.dataDeletedAt) {
       return { ok: true as const };
     }
+    const mailTo = before.email;
+    const mailName = before.displayName;
     await this.prisma.$transaction(async (tx) => {
       await tx.communityPostReport.deleteMany({ where: { userId } });
       await tx.communityPost.deleteMany({ where: { userId } });
@@ -100,7 +106,11 @@ export class UserProfileService {
         },
       });
     });
-    return { ok: true as const };
+    const mailSent = await this.deletedMail.sendConfirmation({
+      to: mailTo,
+      displayName: mailName,
+    });
+    return { ok: true as const, mailSent };
   }
 
   private async syncPush(userId: string, notifyPush: boolean) {

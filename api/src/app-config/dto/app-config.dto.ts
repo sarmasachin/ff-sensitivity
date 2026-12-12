@@ -29,6 +29,9 @@ export class AppStatusDto {
   @IsBoolean()
   softUpdatePrompt!: boolean;
 
+  @IsBoolean()
+  welcomeMailEnabled!: boolean;
+
   @IsInt()
   @Min(1)
   @Max(999999)

@@ -6,16 +6,22 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppError } from '../common/errors/app-error';
+import { CommunityModerationMailService } from './community-moderation-mail.service';
 import { SubmitCommunityPostDto } from './dto/community.dto';
 
 // --- Start: Community live wire (Sachin) ---
 const URLISH = /https?:\/\/|www\.|\.(com|net|org|in)\b/i;
 const MAX_PENDING_PER_USER = 3;
 const FEED_LIMIT = 50;
+const DEFAULT_REJECT_NOTE =
+  'Please update your sensitivity details and submit again.';
 
 @Injectable()
 export class CommunityService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly moderationMail: CommunityModerationMailService,
+  ) {}
 
   async feed() {
     const rows = await this.prisma.communityPost.findMany({
@@ -227,9 +233,11 @@ export class CommunityService {
     adminId: string,
     postId: string,
     status: CommunityPostStatus,
+    note?: string,
   ) {
     const before = await this.prisma.communityPost.findUnique({
       where: { id: postId },
+      include: { user: { select: { email: true, displayName: true } } },
     });
     if (!before) {
       throw new AppError('COMMUNITY_NOT_FOUND', 'Post not found.', 404);
@@ -240,17 +248,74 @@ export class CommunityService {
       data: { status },
     });
 
+    const rejectNote = (note ?? '').trim().slice(0, 400) || DEFAULT_REJECT_NOTE;
     await this.prisma.auditLog.create({
       data: {
         actorAdminId: adminId,
         action: `community.status.${status.toLowerCase()}`,
         entity: `community_post:${postId}`,
         beforeJson: { status: before.status },
-        afterJson: { status: after.status },
+        afterJson: {
+          status: after.status,
+          ...(status === CommunityPostStatus.HIDDEN
+            ? { rejectNote }
+            : {}),
+        },
       },
     });
 
-    return this.toAdminRow(after);
+    const mailSent = await this.notifyStatusMail({
+      beforeStatus: before.status,
+      status,
+      email: before.user.email,
+      displayName: before.user.displayName,
+      playerName: before.name,
+      rejectNote,
+    });
+
+    return { ...this.toAdminRow(after), mailSent };
+  }
+
+  private async notifyStatusMail(input: {
+    beforeStatus: CommunityPostStatus;
+    status: CommunityPostStatus;
+    email: string;
+    displayName: string;
+    playerName: string;
+    rejectNote: string;
+  }): Promise<boolean | null> {
+    const { beforeStatus, status, email } = input;
+    if (!email?.trim() || beforeStatus === status) return null;
+
+    if (
+      status === CommunityPostStatus.APPROVED &&
+      beforeStatus !== CommunityPostStatus.FEATURED
+    ) {
+      // Skip Unfeature (FEATURED → APPROVED); congratulate new approvals.
+      return this.moderationMail.sendApproved({
+        to: email,
+        displayName: input.displayName,
+        playerName: input.playerName,
+        featured: false,
+      });
+    }
+    if (status === CommunityPostStatus.FEATURED) {
+      return this.moderationMail.sendApproved({
+        to: email,
+        displayName: input.displayName,
+        playerName: input.playerName,
+        featured: true,
+      });
+    }
+    if (status === CommunityPostStatus.HIDDEN) {
+      return this.moderationMail.sendRejected({
+        to: email,
+        displayName: input.displayName,
+        playerName: input.playerName,
+        note: input.rejectNote,
+      });
+    }
+    return null;
   }
 
   private assertCleanText(value: string, field: string) {

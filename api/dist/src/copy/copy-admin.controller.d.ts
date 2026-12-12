@@ -32,6 +32,11 @@ export declare class CopyAdminController {
             supportLabel: string;
             storeLabel: string;
         };
+        tabs: {
+            home: string;
+            redeem: string;
+            stylish: string;
+        };
     }>;
     save(admin: AuthAdmin, dto: SaveCopyConfigDto): Promise<{
         rate: {
@@ -60,6 +65,11 @@ export declare class CopyAdminController {
             termsLabel: string;
             supportLabel: string;
             storeLabel: string;
+        };
+        tabs: {
+            home: string;
+            redeem: string;
+            stylish: string;
         };
     }>;
 }

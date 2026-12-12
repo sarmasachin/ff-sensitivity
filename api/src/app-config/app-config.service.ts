@@ -32,6 +32,7 @@ type AppConfigRow = {
   maintenanceMessage: string;
   forceUpdate: boolean;
   softUpdatePrompt: boolean;
+  welcomeMailEnabled: boolean;
   minVersionCode: number;
   minVersionName: string;
   featuresJson: Prisma.JsonValue;
@@ -55,6 +56,7 @@ export class AppConfigService {
         maintenanceMessage: row.maintenanceMessage,
         forceUpdate: row.forceUpdate,
         softUpdatePrompt: row.softUpdatePrompt,
+        welcomeMailEnabled: row.welcomeMailEnabled !== false,
         minVersionCode: row.minVersionCode,
         minVersionName: row.minVersionName,
       },
@@ -89,6 +91,7 @@ export class AppConfigService {
         maintenanceMessage: d.status.maintenanceMessage,
         forceUpdate: d.status.forceUpdate,
         softUpdatePrompt: d.status.softUpdatePrompt,
+        welcomeMailEnabled: d.status.welcomeMailEnabled,
         minVersionCode: d.status.minVersionCode,
         minVersionName: d.status.minVersionName,
         featuresJson: d.features,
@@ -203,6 +206,7 @@ export class AppConfigService {
         maintenanceMessage,
         forceUpdate: Boolean(dto.status.forceUpdate),
         softUpdatePrompt: Boolean(dto.status.softUpdatePrompt),
+        welcomeMailEnabled: Boolean(dto.status.welcomeMailEnabled),
         minVersionCode: dto.status.minVersionCode,
         minVersionName,
         featuresJson: features,
@@ -222,11 +226,18 @@ export class AppConfigService {
         afterJson: {
           maintenanceMode: row.maintenanceMode,
           forceUpdate: row.forceUpdate,
+          welcomeMailEnabled: row.welcomeMailEnabled,
           minVersionCode: row.minVersionCode,
         },
       },
     });
 
     return this.toBundle(row);
+  }
+
+  /** Ops kill-switch for first-login / rejoin welcome mail. Default on. */
+  async isWelcomeMailEnabled(): Promise<boolean> {
+    const row = await this.ensureDefaults();
+    return row.welcomeMailEnabled !== false;
   }
 }

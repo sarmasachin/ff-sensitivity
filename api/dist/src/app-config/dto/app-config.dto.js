@@ -17,6 +17,7 @@ class AppStatusDto {
     maintenanceMessage;
     forceUpdate;
     softUpdatePrompt;
+    welcomeMailEnabled;
     minVersionCode;
     minVersionName;
 }
@@ -38,6 +39,10 @@ __decorate([
     (0, class_validator_1.IsBoolean)(),
     __metadata("design:type", Boolean)
 ], AppStatusDto.prototype, "softUpdatePrompt", void 0);
+__decorate([
+    (0, class_validator_1.IsBoolean)(),
+    __metadata("design:type", Boolean)
+], AppStatusDto.prototype, "welcomeMailEnabled", void 0);
 __decorate([
     (0, class_validator_1.IsInt)(),
     (0, class_validator_1.Min)(1),

@@ -34,4 +34,9 @@ export declare const DEFAULT_COPY_CONFIG: {
         supportLabel: string;
         storeLabel: string;
     };
+    tabs: {
+        home: string;
+        redeem: string;
+        stylish: string;
+    };
 };

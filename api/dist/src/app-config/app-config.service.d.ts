@@ -8,23 +8,24 @@ export declare class AppConfigService {
     constructor(prisma: PrismaService);
     private toBundle;
     ensureDefaults(): Promise<{
+        id: number;
+        createdAt: Date;
+        updatedAt: Date;
         maintenanceMode: boolean;
         maintenanceMessage: string;
         forceUpdate: boolean;
         softUpdatePrompt: boolean;
+        welcomeMailEnabled: boolean;
         minVersionCode: number;
         minVersionName: string;
-        playStoreUrl: string;
-        privacyUrl: string;
-        websiteUrl: string;
-        supportEmail: string;
-        id: number;
         featuresJson: Prisma.JsonValue;
         navigationJson: Prisma.JsonValue;
         adsJson: Prisma.JsonValue;
         promaxJson: Prisma.JsonValue;
-        createdAt: Date;
-        updatedAt: Date;
+        playStoreUrl: string;
+        privacyUrl: string;
+        websiteUrl: string;
+        supportEmail: string;
     }>;
     adminGet(): Promise<{
         status: {
@@ -32,6 +33,7 @@ export declare class AppConfigService {
             maintenanceMessage: string;
             forceUpdate: boolean;
             softUpdatePrompt: boolean;
+            welcomeMailEnabled: boolean;
             minVersionCode: number;
             minVersionName: string;
         };
@@ -51,6 +53,7 @@ export declare class AppConfigService {
             maintenanceMessage: string;
             forceUpdate: boolean;
             softUpdatePrompt: boolean;
+            welcomeMailEnabled: boolean;
             minVersionCode: number;
             minVersionName: string;
         };
@@ -75,6 +78,7 @@ export declare class AppConfigService {
             maintenanceMessage: string;
             forceUpdate: boolean;
             softUpdatePrompt: boolean;
+            welcomeMailEnabled: boolean;
             minVersionCode: number;
             minVersionName: string;
         };
@@ -88,4 +92,5 @@ export declare class AppConfigService {
             supportEmail: string;
         };
     }>;
+    isWelcomeMailEnabled(): Promise<boolean>;
 }

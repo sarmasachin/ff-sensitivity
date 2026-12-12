@@ -19,6 +19,7 @@ const MAX_DAYS = 30;
 const FEED_LIMIT = 80;
 exports.ACTIVITY_FEED_EVENTS = [
     'app_open',
+    'home_open',
     'login',
     'redeem_claim',
     'scratch_roll',
@@ -71,6 +72,7 @@ let UsersActivityFeedService = class UsersActivityFeedService {
         ]);
         const counts = {
             app_open: 0,
+            home_open: 0,
             login: 0,
             redeem_claim: 0,
             scratch_roll: 0,
@@ -120,7 +122,8 @@ function detailFor(name, props) {
     if (name === 'scratch_roll' && typeof p.outcome === 'string') {
         return p.outcome.slice(0, 40);
     }
-    if (name === 'app_open' && typeof p.app_version === 'string') {
+    if ((name === 'app_open' || name === 'home_open') &&
+        typeof p.app_version === 'string') {
         return `v${p.app_version}`.slice(0, 40);
     }
     return null;

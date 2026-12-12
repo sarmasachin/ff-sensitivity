@@ -147,6 +147,7 @@ let DevicesService = class DevicesService {
             name: 'home_open',
             userId,
             installId,
+            props: appVersion ? { app_version: appVersion } : null,
         });
         return { ok: true, blocked: false };
     }

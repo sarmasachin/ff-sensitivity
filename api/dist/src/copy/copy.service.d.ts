@@ -6,6 +6,7 @@ export declare class CopyService {
     constructor(prisma: PrismaService);
     private asObject;
     private toBundle;
+    private tabLabel;
     ensureDefaults(): Promise<{
         id: number;
         createdAt: Date;
@@ -43,6 +44,11 @@ export declare class CopyService {
             supportLabel: string;
             storeLabel: string;
         };
+        tabs: {
+            home: string;
+            redeem: string;
+            stylish: string;
+        };
     }>;
     publicLive(): Promise<{
         share: {
@@ -72,7 +78,13 @@ export declare class CopyService {
             supportLabel: string;
             storeLabel: string;
         };
+        tabs: {
+            home: string;
+            redeem: string;
+            stylish: string;
+        };
     }>;
+    private normalizeTabs;
     private normalizePayload;
     adminSave(adminId: string, dto: SaveCopyConfigDto): Promise<{
         rate: {
@@ -101,6 +113,11 @@ export declare class CopyService {
             termsLabel: string;
             supportLabel: string;
             storeLabel: string;
+        };
+        tabs: {
+            home: string;
+            redeem: string;
+            stylish: string;
         };
     }>;
 }

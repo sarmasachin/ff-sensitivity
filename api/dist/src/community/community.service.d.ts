@@ -1,9 +1,11 @@
 import { CommunityPostStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { CommunityModerationMailService } from './community-moderation-mail.service';
 import { SubmitCommunityPostDto } from './dto/community.dto';
 export declare class CommunityService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly moderationMail;
+    constructor(prisma: PrismaService, moderationMail: CommunityModerationMailService);
     feed(): Promise<{
         id: string;
         name: string;
@@ -64,7 +66,8 @@ export declare class CommunityService {
         ok: boolean;
         id: string;
     }>;
-    adminSetStatus(adminId: string, postId: string, status: CommunityPostStatus): Promise<{
+    adminSetStatus(adminId: string, postId: string, status: CommunityPostStatus, note?: string): Promise<{
+        mailSent: boolean | null;
         id: string;
         name: string;
         freeFireId: string;
@@ -86,6 +89,7 @@ export declare class CommunityService {
         createdAt: string;
         submittedLabel: string;
     }>;
+    private notifyStatusMail;
     private assertCleanText;
     private toPublicCard;
     private toAdminRow;

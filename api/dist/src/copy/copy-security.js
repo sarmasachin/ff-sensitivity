@@ -126,5 +126,10 @@ exports.DEFAULT_COPY_CONFIG = {
         supportLabel: 'Contact support',
         storeLabel: 'Rate on Google Play',
     },
+    tabs: {
+        home: 'Home',
+        redeem: 'Redeem',
+        stylish: 'Stylish',
+    },
 };
 //# sourceMappingURL=copy-security.js.map

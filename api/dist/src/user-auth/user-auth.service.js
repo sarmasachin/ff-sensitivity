@@ -18,17 +18,24 @@ const prisma_service_1 = require("../prisma/prisma.service");
 const app_error_1 = require("../common/errors/app-error");
 const analytics_service_1 = require("../analytics/analytics.service");
 const analytics_security_1 = require("../analytics/analytics-security");
+const app_config_service_1 = require("../app-config/app-config.service");
+const welcome_mail_service_1 = require("./welcome-mail.service");
+const welcome_once_1 = require("./welcome-once");
 let UserAuthService = class UserAuthService {
     prisma;
     jwt;
     config;
     analytics;
+    appConfig;
+    welcomeMail;
     googleClient;
-    constructor(prisma, jwt, config, analytics) {
+    constructor(prisma, jwt, config, analytics, appConfig, welcomeMail) {
         this.prisma = prisma;
         this.jwt = jwt;
         this.config = config;
         this.analytics = analytics;
+        this.appConfig = appConfig;
+        this.welcomeMail = welcomeMail;
         this.googleClient = new google_auth_library_1.OAuth2Client(this.config.getOrThrow('GOOGLE_WEB_CLIENT_ID'));
     }
     async loginWithGoogle(dto) {
@@ -64,6 +71,7 @@ let UserAuthService = class UserAuthService {
             select: { isActive: true, dataDeletedAt: true, googleBanned: true },
         });
         const rejoining = !!existing?.dataDeletedAt && !existing.googleBanned;
+        const welcomePlan = (0, welcome_once_1.welcomeMailPlan)(existing);
         if (existing &&
             (existing.googleBanned || (!existing.isActive && !rejoining))) {
             throw new app_error_1.AppError('AUTH_SUSPENDED', 'This account is suspended.', 403);
@@ -107,6 +115,13 @@ let UserAuthService = class UserAuthService {
         });
         if (!user.isActive) {
             throw new app_error_1.AppError('AUTH_SUSPENDED', 'This account is suspended.', 403);
+        }
+        if (welcomePlan.send && (await this.appConfig.isWelcomeMailEnabled())) {
+            void this.welcomeMail.sendWelcome({
+                to: user.email,
+                displayName: user.displayName,
+                returning: welcomePlan.returning,
+            });
         }
         this.analytics.trackSafe({
             name: 'login',
@@ -158,6 +173,8 @@ exports.UserAuthService = UserAuthService = __decorate([
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
         jwt_1.JwtService,
         config_1.ConfigService,
-        analytics_service_1.AnalyticsService])
+        analytics_service_1.AnalyticsService,
+        app_config_service_1.AppConfigService,
+        welcome_mail_service_1.WelcomeMailService])
 ], UserAuthService);
 //# sourceMappingURL=user-auth.service.js.map

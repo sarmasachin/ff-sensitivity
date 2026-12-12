@@ -115,6 +115,7 @@ export const DEFAULT_APP_CONFIG = {
       'We are performing scheduled maintenance. Please try again shortly.',
     forceUpdate: false,
     softUpdatePrompt: true,
+    welcomeMailEnabled: true,
     minVersionCode: 1,
     minVersionName: '1.0.0',
   },

@@ -61,7 +61,16 @@ let CopyService = class CopyService {
                 supportLabel: String(legal.supportLabel ?? d.legal.supportLabel),
                 storeLabel: String(legal.storeLabel ?? d.legal.storeLabel),
             },
+            tabs: {
+                home: this.tabLabel(legal.homeTab, d.tabs.home),
+                redeem: this.tabLabel(legal.redeemTab, d.tabs.redeem),
+                stylish: this.tabLabel(legal.stylishTab, d.tabs.stylish),
+            },
         };
+    }
+    tabLabel(raw, fallback) {
+        const text = typeof raw === 'string' ? raw.trim() : '';
+        return text || fallback;
     }
     async ensureDefaults() {
         const existing = await this.prisma.copyConfig.findUnique({
@@ -93,7 +102,21 @@ let CopyService = class CopyService {
             },
         };
     }
-    normalizePayload(dto) {
+    normalizeTabs(dto, previous) {
+        if (!dto.tabs)
+            return previous;
+        const home = (0, copy_security_1.sanitizeCopyText)(dto.tabs.home, 16);
+        const redeem = (0, copy_security_1.sanitizeCopyText)(dto.tabs.redeem, 16);
+        const stylish = (0, copy_security_1.sanitizeCopyText)(dto.tabs.stylish, 16);
+        if (!home || !redeem || !stylish) {
+            throw new app_error_1.AppError('COPY_BAD_TABS', 'Home tab labels are required.', 400);
+        }
+        (0, copy_security_1.assertSafeCopyText)(home, 'Home tab');
+        (0, copy_security_1.assertSafeCopyText)(redeem, 'Redeem tab');
+        (0, copy_security_1.assertSafeCopyText)(stylish, 'Stylish tab');
+        return { home, redeem, stylish };
+    }
+    normalizePayload(dto, previousTabs) {
         const rateTitle = (0, copy_security_1.sanitizeCopyText)(dto.rate.title, 120);
         const rateBody = (0, copy_security_1.sanitizeCopyMultiline)(dto.rate.body, 400);
         const primaryCta = (0, copy_security_1.sanitizeCopyText)(dto.rate.primaryCta, 60);
@@ -149,6 +172,7 @@ let CopyService = class CopyService {
         (0, copy_security_1.assertSafeCopyText)(termsLabel, 'Terms label');
         (0, copy_security_1.assertSafeCopyText)(supportLabel, 'Support label');
         (0, copy_security_1.assertSafeCopyText)(storeLabel, 'Store label');
+        const tabs = this.normalizeTabs(dto, previousTabs);
         return {
             rate: {
                 enabled: Boolean(dto.rate.enabled),
@@ -161,18 +185,24 @@ let CopyService = class CopyService {
             share: { sheetTitle, bodyTemplate, footerLine, hashtags },
             about: { headline, blurb, versionPrefix, websiteCta, privacyCta },
             legal: { privacyLabel, termsLabel, supportLabel, storeLabel },
+            tabs,
         };
     }
     async adminSave(adminId, dto) {
-        await this.ensureDefaults();
-        const bundle = this.normalizePayload(dto);
+        const existing = this.toBundle(await this.ensureDefaults());
+        const bundle = this.normalizePayload(dto, existing.tabs);
         const row = await this.prisma.copyConfig.update({
             where: { id: CONFIG_ID },
             data: {
                 rateJson: bundle.rate,
                 shareJson: bundle.share,
                 aboutJson: bundle.about,
-                legalJson: bundle.legal,
+                legalJson: {
+                    ...bundle.legal,
+                    homeTab: bundle.tabs.home,
+                    redeemTab: bundle.tabs.redeem,
+                    stylishTab: bundle.tabs.stylish,
+                },
             },
         });
         await this.prisma.auditLog.create({

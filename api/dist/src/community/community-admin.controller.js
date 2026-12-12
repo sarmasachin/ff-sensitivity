@@ -36,7 +36,7 @@ let CommunityAdminController = class CommunityAdminController {
         if (!id?.trim() || id.includes('/') || id.length > 64) {
             throw new app_error_1.AppError('COMMUNITY_BAD_ID', 'Invalid post id.', 400);
         }
-        return this.community.adminSetStatus(admin.id, id.trim(), dto.status);
+        return this.community.adminSetStatus(admin.id, id.trim(), dto.status, dto.note);
     }
     remove(admin, id) {
         if (!id?.trim() || id.includes('/') || id.length > 64) {

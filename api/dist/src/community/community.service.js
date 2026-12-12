@@ -14,13 +14,17 @@ const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const prisma_service_1 = require("../prisma/prisma.service");
 const app_error_1 = require("../common/errors/app-error");
+const community_moderation_mail_service_1 = require("./community-moderation-mail.service");
 const URLISH = /https?:\/\/|www\.|\.(com|net|org|in)\b/i;
 const MAX_PENDING_PER_USER = 3;
 const FEED_LIMIT = 50;
+const DEFAULT_REJECT_NOTE = 'Please update your sensitivity details and submit again.';
 let CommunityService = class CommunityService {
     prisma;
-    constructor(prisma) {
+    moderationMail;
+    constructor(prisma, moderationMail) {
         this.prisma = prisma;
+        this.moderationMail = moderationMail;
     }
     async feed() {
         const rows = await this.prisma.communityPost.findMany({
@@ -188,9 +192,10 @@ let CommunityService = class CommunityService {
         });
         return { ok: true, id: postId };
     }
-    async adminSetStatus(adminId, postId, status) {
+    async adminSetStatus(adminId, postId, status, note) {
         const before = await this.prisma.communityPost.findUnique({
             where: { id: postId },
+            include: { user: { select: { email: true, displayName: true } } },
         });
         if (!before) {
             throw new app_error_1.AppError('COMMUNITY_NOT_FOUND', 'Post not found.', 404);
@@ -199,16 +204,61 @@ let CommunityService = class CommunityService {
             where: { id: postId },
             data: { status },
         });
+        const rejectNote = (note ?? '').trim().slice(0, 400) || DEFAULT_REJECT_NOTE;
         await this.prisma.auditLog.create({
             data: {
                 actorAdminId: adminId,
                 action: `community.status.${status.toLowerCase()}`,
                 entity: `community_post:${postId}`,
                 beforeJson: { status: before.status },
-                afterJson: { status: after.status },
+                afterJson: {
+                    status: after.status,
+                    ...(status === client_1.CommunityPostStatus.HIDDEN
+                        ? { rejectNote }
+                        : {}),
+                },
             },
         });
-        return this.toAdminRow(after);
+        const mailSent = await this.notifyStatusMail({
+            beforeStatus: before.status,
+            status,
+            email: before.user.email,
+            displayName: before.user.displayName,
+            playerName: before.name,
+            rejectNote,
+        });
+        return { ...this.toAdminRow(after), mailSent };
+    }
+    async notifyStatusMail(input) {
+        const { beforeStatus, status, email } = input;
+        if (!email?.trim() || beforeStatus === status)
+            return null;
+        if (status === client_1.CommunityPostStatus.APPROVED &&
+            beforeStatus !== client_1.CommunityPostStatus.FEATURED) {
+            return this.moderationMail.sendApproved({
+                to: email,
+                displayName: input.displayName,
+                playerName: input.playerName,
+                featured: false,
+            });
+        }
+        if (status === client_1.CommunityPostStatus.FEATURED) {
+            return this.moderationMail.sendApproved({
+                to: email,
+                displayName: input.displayName,
+                playerName: input.playerName,
+                featured: true,
+            });
+        }
+        if (status === client_1.CommunityPostStatus.HIDDEN) {
+            return this.moderationMail.sendRejected({
+                to: email,
+                displayName: input.displayName,
+                playerName: input.playerName,
+                note: input.rejectNote,
+            });
+        }
+        return null;
     }
     assertCleanText(value, field) {
         if (URLISH.test(value)) {
@@ -264,7 +314,8 @@ let CommunityService = class CommunityService {
 exports.CommunityService = CommunityService;
 exports.CommunityService = CommunityService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
+        community_moderation_mail_service_1.CommunityModerationMailService])
 ], CommunityService);
 function relativeLabel(date) {
     const ms = Date.now() - date.getTime();

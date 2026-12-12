@@ -35,6 +35,8 @@ export type AppStatusConfig = {
   minVersionCode: number;
   minVersionName: string;
   softUpdatePrompt: boolean;
+  /** When on, first signup / rejoin gets the welcome email (not every login). */
+  welcomeMailEnabled: boolean;
 };
 
 export type AppLinksConfig = {
@@ -166,6 +168,10 @@ export const APP_CAPABILITIES = [
     body: "Flip maintenance mode or force clients below min version to the Play Store.",
   },
   {
+    title: "Welcome email",
+    body: "Checkbox to send (or pause) the first-login / rejoin welcome mail. Off means no welcome email today.",
+  },
+  {
     title: "Feature kill-switches",
     body: "Disable Redeem, Shop, Challenge, Scratch, Share, Names, Community, Support without a store release.",
   },
@@ -192,6 +198,7 @@ export const APP_DEFAULT_CONFIG: AppRemoteConfig = {
     minVersionCode: 1,
     minVersionName: "1.0.0",
     softUpdatePrompt: true,
+    welcomeMailEnabled: true,
   },
   features: {
     redeem: true,

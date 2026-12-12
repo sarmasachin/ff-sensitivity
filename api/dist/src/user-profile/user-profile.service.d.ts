@@ -1,8 +1,10 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { AccountDeletedMailService } from './account-deleted-mail.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 export declare class UserProfileService {
     private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly deletedMail;
+    constructor(prisma: PrismaService, deletedMail: AccountDeletedMailService);
     get(userId: string): Promise<{
         profile: {
             googleName: string;
@@ -33,6 +35,10 @@ export declare class UserProfileService {
     }>;
     deleteAccount(userId: string): Promise<{
         ok: true;
+        mailSent?: undefined;
+    } | {
+        ok: true;
+        mailSent: boolean;
     }>;
     private syncPush;
     private load;

@@ -900,6 +900,8 @@ model AppConfig {
   maintenanceMessage String   @default("") @map("maintenance_message")
   forceUpdate        Boolean  @default(false) @map("force_update")
   softUpdatePrompt   Boolean  @default(true) @map("soft_update_prompt")
+  /// Ops: send welcome mail on first signup / rejoin (not every login).
+  welcomeMailEnabled Boolean  @default(true) @map("welcome_mail_enabled")
   minVersionCode     Int      @default(1) @map("min_version_code")
   minVersionName     String   @default("1.0.0") @map("min_version_name")
   featuresJson       Json     @map("features_json")

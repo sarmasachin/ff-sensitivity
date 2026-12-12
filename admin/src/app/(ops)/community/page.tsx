@@ -174,17 +174,29 @@ export default function CommunityPage() {
     }
   }
 
-  async function setStatus(id: string, status: CommunityStatus, label: string) {
+  async function setStatus(
+    id: string,
+    status: CommunityStatus,
+    label: string,
+    note?: string,
+  ) {
     const row = rows.find((r) => r.id === id);
     if (!row || busyId) return;
     setBusyId(id);
     setError(null);
     try {
-      const updated = await patchCommunityStatus(id, status);
+      const updated = await patchCommunityStatus(id, status, note);
+      const { mailSent, ...rest } = updated;
       setRows((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, ...updated } : r)),
+        prev.map((r) => (r.id === id ? { ...r, ...rest } : r)),
       );
-      setNotice(`${label} “${row.name}”.`);
+      const mailBit =
+        mailSent === true
+          ? " Email sent to player."
+          : mailSent === false
+            ? " Status saved, but email failed."
+            : "";
+      setNotice(`${label} “${row.name}”.${mailBit}`);
       const nextStats = await fetchCommunityStats();
       setStatsRemote({
         pending: nextStats.pending,
@@ -197,6 +209,17 @@ export default function CommunityPage() {
     } finally {
       setBusyId(null);
     }
+  }
+
+  function hideWithNote(id: string) {
+    const row = rows.find((r) => r.id === id);
+    if (!row || busyId) return;
+    const note = window.prompt(
+      `Reject reason for “${row.name}” (emailed to the player):`,
+      "Please update your sensitivity details and submit again.",
+    );
+    if (note === null) return;
+    void setStatus(id, "HIDDEN", "Hidden", note.trim());
   }
 
   if (!allowed) {
@@ -265,7 +288,7 @@ export default function CommunityPage() {
           onInspect={setInspectId}
           onApprove={(id) => void setStatus(id, "APPROVED", "Approved")}
           onFeature={(id) => void setStatus(id, "FEATURED", "Featured")}
-          onHide={(id) => void setStatus(id, "HIDDEN", "Hidden")}
+          onHide={hideWithNote}
           onUnhide={(id) =>
             void setStatus(id, "PENDING", "Restored to pending")
           }

@@ -34,6 +34,7 @@ export declare class CommunityAdminController {
         hidden: number;
     }>;
     setStatus(admin: AuthAdmin, id: string, dto: UpdateCommunityStatusDto): Promise<{
+        mailSent: boolean | null;
         id: string;
         name: string;
         freeFireId: string;

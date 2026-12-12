@@ -120,5 +120,11 @@ export class SubmitCommunityPostDto {
 export class UpdateCommunityStatusDto {
   @IsIn([...COMMUNITY_STATUSES])
   status!: (typeof COMMUNITY_STATUSES)[number];
+
+  /** Optional note emailed on Hide/reject. Ignored for approve/feature. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(400)
+  note?: string;
 }
 // --- End: Community live wire (Sachin) ---

@@ -13,8 +13,12 @@ function appConfigWriteBody(config: AppRemoteConfig) {
 
 function pickAppRemoteConfig(raw: unknown): AppRemoteConfig {
   const r = (raw ?? {}) as Partial<AppRemoteConfig> & Record<string, unknown>;
+  const statusRaw = (r.status ?? {}) as Partial<AppRemoteConfig["status"]>;
   return {
-    status: r.status as AppRemoteConfig["status"],
+    status: {
+      ...statusRaw,
+      welcomeMailEnabled: statusRaw.welcomeMailEnabled !== false,
+    } as AppRemoteConfig["status"],
     features: r.features as AppRemoteConfig["features"],
     navigation: r.navigation as AppRemoteConfig["navigation"],
     links: r.links as AppRemoteConfig["links"],

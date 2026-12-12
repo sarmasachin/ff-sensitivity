@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SaveCopyConfigDto = exports.CopyLegalDto = exports.CopyAboutDto = exports.CopyShareDto = exports.CopyRateDto = void 0;
+exports.SaveCopyConfigDto = exports.CopyTabsDto = exports.CopyLegalDto = exports.CopyAboutDto = exports.CopyShareDto = exports.CopyRateDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 class CopyRateDto {
@@ -154,11 +154,36 @@ __decorate([
     (0, class_validator_1.MaxLength)(60),
     __metadata("design:type", String)
 ], CopyLegalDto.prototype, "storeLabel", void 0);
+class CopyTabsDto {
+    home;
+    redeem;
+    stylish;
+}
+exports.CopyTabsDto = CopyTabsDto;
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(1),
+    (0, class_validator_1.MaxLength)(16),
+    __metadata("design:type", String)
+], CopyTabsDto.prototype, "home", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(1),
+    (0, class_validator_1.MaxLength)(16),
+    __metadata("design:type", String)
+], CopyTabsDto.prototype, "redeem", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(1),
+    (0, class_validator_1.MaxLength)(16),
+    __metadata("design:type", String)
+], CopyTabsDto.prototype, "stylish", void 0);
 class SaveCopyConfigDto {
     rate;
     share;
     about;
     legal;
+    tabs;
 }
 exports.SaveCopyConfigDto = SaveCopyConfigDto;
 __decorate([
@@ -181,4 +206,10 @@ __decorate([
     (0, class_transformer_1.Type)(() => CopyLegalDto),
     __metadata("design:type", CopyLegalDto)
 ], SaveCopyConfigDto.prototype, "legal", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.ValidateNested)(),
+    (0, class_transformer_1.Type)(() => CopyTabsDto),
+    __metadata("design:type", CopyTabsDto)
+], SaveCopyConfigDto.prototype, "tabs", void 0);
 //# sourceMappingURL=copy.dto.js.map
