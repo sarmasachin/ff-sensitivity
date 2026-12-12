@@ -150,10 +150,11 @@ async function main() {
       : fail('fire button outside 1-100 is rejected', `HTTP ${badFire.status}`);
 
     const saved = await req('POST', '/api/v1/compare', { token: tokenA, body: body() });
+    // general stays 100 (offset 0 for average); tweak redDot so same-as-app gate does not block.
     const savedB = await req('POST', '/api/v1/compare', {
       token: tokenB,
       body: body({
-        actual: { ...(body().actual as object), general: 100 },
+        actual: { ...(body().actual as object), general: 100, redDot: 81 },
         feedback: 'too_slow',
       }),
     });
