@@ -1,3 +1,4 @@
+import type { Response } from 'express';
 import { AppConfigService } from './app-config.service';
 export declare class AppConfigController {
     private readonly appConfig;
@@ -22,4 +23,5 @@ export declare class AppConfigController {
             supportEmail: string;
         };
     }>;
+    openApp(res: Response): void;
 }

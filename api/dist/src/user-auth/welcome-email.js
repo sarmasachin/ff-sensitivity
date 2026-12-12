@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.welcomeEmail = welcomeEmail;
+const mail_app_links_1 = require("../common/mail/mail-app-links");
 function escapeHtml(value) {
     return value
         .replaceAll('&', '&amp;')
@@ -9,13 +10,6 @@ function escapeHtml(value) {
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#039;');
 }
-const PACKAGE_ID = 'com.ffsensitivity.app';
-const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
-const OPEN_APP_URL = `intent:#Intent;action=android.intent.action.MAIN;` +
-    `category=android.intent.category.LAUNCHER;` +
-    `package=${PACKAGE_ID};` +
-    `S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
-const RATE_URL = `${PLAY_STORE_URL}&showAllReviews=true`;
 function welcomeEmail(input) {
     const name = input.displayName.trim() || 'Player';
     const returning = Boolean(input.returning);
@@ -46,8 +40,9 @@ function welcomeEmail(input) {
         '',
         'Open the app anytime to continue. If you enjoy FF Capudo Sensitivity, a Play Store rating helps other players find accurate settings.',
         '',
-        `Open / install: ${PLAY_STORE_URL}`,
-        `Rate on Play Store: ${RATE_URL}`,
+        `Open App: ${mail_app_links_1.OPEN_APP_URL}`,
+        `Play Store: ${mail_app_links_1.PLAY_STORE_URL}`,
+        `Rate on Play Store: ${mail_app_links_1.RATE_URL}`,
         '',
         '— FF Capudo Sensitivity Team',
     ].join('\n');
@@ -140,16 +135,16 @@ function welcomeEmail(input) {
             <table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;">
               <tr>
                 <td align="center" style="padding:0 4px 10px;">
-                  <a href="${OPEN_APP_URL}" style="display:inline-block;min-width:200px;background:#0b1220;color:#ffffff;font-size:14px;font-weight:700;line-height:20px;text-decoration:none;padding:14px 22px;border-radius:12px;">Open App</a>
+                  <a href="${mail_app_links_1.OPEN_APP_URL}" style="display:inline-block;min-width:200px;background:#0b1220;color:#ffffff;font-size:14px;font-weight:700;line-height:20px;text-decoration:none;padding:14px 22px;border-radius:12px;">Open App</a>
                 </td>
               </tr>
               <tr>
                 <td align="center" style="padding:0 4px;">
-                  <a href="${RATE_URL}" style="display:inline-block;min-width:200px;background:#ffffff;color:#0b1220;font-size:14px;font-weight:700;line-height:20px;text-decoration:none;padding:13px 22px;border-radius:12px;border:1px solid #cbd5e1;">Rate on Play Store</a>
+                  <a href="${mail_app_links_1.RATE_URL}" style="display:inline-block;min-width:200px;background:#ffffff;color:#0b1220;font-size:14px;font-weight:700;line-height:20px;text-decoration:none;padding:13px 22px;border-radius:12px;border:1px solid #cbd5e1;">Rate on Play Store</a>
                 </td>
               </tr>
             </table>
-            <p style="margin:14px 0 0;font-size:12px;line-height:18px;color:#94a3b8;text-align:center;">If Open App does not launch, get FF Capudo Sensitivity on <a href="${PLAY_STORE_URL}" style="color:#2563eb;text-decoration:none;">Google Play</a>.</p>
+            <p style="margin:14px 0 0;font-size:12px;line-height:18px;color:#94a3b8;text-align:center;">If Open App does not launch, get FF Capudo Sensitivity on <a href="${mail_app_links_1.PLAY_STORE_URL}" style="color:#2563eb;text-decoration:none;">Google Play</a>.</p>
             <p style="margin:18px 0 0;font-size:13px;line-height:20px;color:#94a3b8;">— FF Capudo Sensitivity Team</p>
           </td>
         </tr>

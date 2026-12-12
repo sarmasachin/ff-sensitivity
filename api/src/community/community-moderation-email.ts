@@ -1,3 +1,9 @@
+import {
+  OPEN_APP_URL,
+  PLAY_STORE_URL,
+  RATE_URL,
+} from '../common/mail/mail-app-links';
+
 function escapeHtml(value: string) {
   return value
     .replaceAll('&', '&amp;')
@@ -6,16 +12,6 @@ function escapeHtml(value: string) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;');
 }
-
-const PACKAGE_ID = 'com.ffsensitivity.app';
-const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
-const PLAY_STORE_RATE_URL = `${PLAY_STORE_URL}&showAllReviews=true`;
-/** Opens the installed app; falls back to Play Store when missing. */
-const OPEN_APP_URL =
-  `intent:#Intent;action=android.intent.action.MAIN;` +
-  `category=android.intent.category.LAUNCHER;` +
-  `package=${PACKAGE_ID};` +
-  `S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
 
 function ctaButtonsHtml() {
   return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:26px;width:100%;">
@@ -26,7 +22,7 @@ function ctaButtonsHtml() {
   </tr>
   <tr>
     <td align="center" style="padding:0 4px;">
-      <a href="${PLAY_STORE_RATE_URL}" style="display:inline-block;min-width:200px;background:#ffffff;color:#0b1220;font-size:14px;font-weight:700;line-height:20px;text-decoration:none;padding:13px 22px;border-radius:12px;border:1px solid #cbd5e1;">Rate on Play Store</a>
+      <a href="${RATE_URL}" style="display:inline-block;min-width:200px;background:#ffffff;color:#0b1220;font-size:14px;font-weight:700;line-height:20px;text-decoration:none;padding:13px 22px;border-radius:12px;border:1px solid #cbd5e1;">Rate on Play Store</a>
     </td>
   </tr>
 </table>
@@ -35,11 +31,11 @@ function ctaButtonsHtml() {
 
 function ctaButtonsText() {
   return [
-    'Open App (installs from Play Store if needed):',
-    PLAY_STORE_URL,
+    'Open App:',
+    OPEN_APP_URL,
     '',
     'Rate on Play Store:',
-    PLAY_STORE_RATE_URL,
+    RATE_URL,
   ].join('\n');
 }
 

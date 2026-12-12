@@ -84,14 +84,16 @@ async function main() {
   tpl.html.includes('FF Capudo Sensitivity') &&
   tpl.html.includes('Open App') &&
   tpl.html.includes('Rate on Play Store') &&
+  tpl.html.includes('https://api.sensitivitysettings.com/api/v1/app/open') &&
+  !tpl.html.includes('intent:#Intent') &&
   tpl.html.includes('FF Premium paid sensitivity') &&
   tpl.html.includes('accurate headshots') &&
   tpl.html.includes('Best Premium Sensi') &&
   tpl.html.includes('Premium Sensi Pro Max') &&
   tpl.html.includes('One Tap Premium Sensi') &&
   !/Automated/i.test(tpl.html)
-    ? pass('welcome template premium + headshot fields present')
-    : fail('welcome template premium + headshot fields present');
+    ? pass('welcome template premium + https Open App present')
+    : fail('welcome template premium + https Open App present');
 
   const { NestFactory } = require('@nestjs/core');
   const { AppModule } = require('../src/app.module');

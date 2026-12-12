@@ -1,3 +1,9 @@
+import {
+  OPEN_APP_URL,
+  PLAY_STORE_URL,
+  RATE_URL,
+} from '../common/mail/mail-app-links';
+
 function escapeHtml(value: string) {
   return value
     .replaceAll('&', '&amp;')
@@ -6,15 +12,6 @@ function escapeHtml(value: string) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;');
 }
-
-const PACKAGE_ID = 'com.ffsensitivity.app';
-const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`;
-const OPEN_APP_URL =
-  `intent:#Intent;action=android.intent.action.MAIN;` +
-  `category=android.intent.category.LAUNCHER;` +
-  `package=${PACKAGE_ID};` +
-  `S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
-const RATE_URL = `${PLAY_STORE_URL}&showAllReviews=true`;
 
 /** First signup / welcome-back after self-delete — not every login. */
 export function welcomeEmail(input: {
@@ -51,7 +48,8 @@ export function welcomeEmail(input: {
     '',
     'Open the app anytime to continue. If you enjoy FF Capudo Sensitivity, a Play Store rating helps other players find accurate settings.',
     '',
-    `Open / install: ${PLAY_STORE_URL}`,
+    `Open App: ${OPEN_APP_URL}`,
+    `Play Store: ${PLAY_STORE_URL}`,
     `Rate on Play Store: ${RATE_URL}`,
     '',
     '— FF Capudo Sensitivity Team',
